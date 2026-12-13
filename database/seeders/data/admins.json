@@ -1,0 +1,18 @@
+[
+    {
+        "id": 1,
+        "nama": "Admin BarberQ",
+        "email": "admin@barberq.com",
+        "password": "$2y$12$2/M6xEPik/ZKn66lVrDODel5dWamJWzxrCQjAYhxbTfaCZWHkpXxS",
+        "created_at": "2026-12-11 22:22:27",
+        "updated_at": "2026-12-11 22:22:27"
+    },
+    {
+        "id": 2,
+        "nama": "Valiant",
+        "email": "vali@gmail.com",
+        "password": "$2y$12$CFYr4AXkU8bmuiRJ/SptEehp8FiZB9/aCWE73mVRoGgWOtPoDLjJG",
+        "created_at": "2026-12-12 00:31:28",
+        "updated_at": "2026-12-12 00:31:28"
+    }
+]

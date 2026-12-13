@@ -1,0 +1,44 @@
+[
+    {
+        "nama": "Valiant",
+        "no_hp": "083100667505",
+        "foto": "images/barberq/capster-valiant.jpg",
+        "status": "Aktif"
+    },
+    {
+        "nama": "Razzaqi",
+        "no_hp": "081233334444",
+        "foto": "images/barberq/capster-razzaqi.jpg",
+        "status": "Aktif"
+    },
+    {
+        "nama": "Najwan",
+        "no_hp": "081255556666",
+        "foto": "images/barberq/capster-najwan.jpg",
+        "status": "Aktif"
+    },
+    {
+        "nama": "Bondan",
+        "no_hp": "08736276376",
+        "foto": "images/barberq/capster-bondan.jpg",
+        "status": "Aktif"
+    },
+    {
+        "nama": "Radit",
+        "no_hp": "0893873263",
+        "foto": "images/barberq/capster-radit.jpg",
+        "status": "Aktif"
+    },
+    {
+        "nama": "Firman",
+        "no_hp": "0831334673",
+        "foto": "images/barberq/capster-firman.jpg",
+        "status": "Aktif"
+    },
+    {
+        "nama": "Andi",
+        "no_hp": "0846136495",
+        "foto": "images/barberq/capster-andi.jpg",
+        "status": "Aktif"
+    }
+]
