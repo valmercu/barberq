@@ -25,6 +25,432 @@
             padding-left: 0 !important;
         }
 
+        /* =========================================================
+           1. UI KARTU BAGIAN LAYANAN (DESKTOP & MOBILE)
+           ========================================================= */
+        .bq-srv-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            width: 100%;
+        }
+
+        @media (max-width: 640px) {
+            .bq-srv-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 10px;
+            }
+        }
+
+        .bq-srv-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            min-width: 0;
+            text-align: left;
+            padding: 15px 16px;
+            border-radius: 16px;
+            background: #fbf8f1;
+            border: 1.5px solid #dfd3be;
+            color: #2b2118;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+        }
+
+        .bq-srv-card:hover {
+            background: #f5ede0;
+            border-color: #c5b394;
+        }
+
+        .bq-srv-card:active {
+            transform: scale(0.99);
+        }
+
+        .bq-srv-card.is-selected {
+            background: #eef6f0;
+            border-color: #246c3f;
+            box-shadow: 0 0 0 3px rgba(36, 108, 63, 0.14);
+        }
+
+        .bq-srv-card__top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .bq-srv-card__name {
+            font-size: 0.94rem;
+            font-weight: 700;
+            line-height: 1.35;
+            color: #2b2118;
+            min-width: 0;
+            word-break: break-word;
+        }
+
+        .bq-srv-card__dur {
+            flex-shrink: 0;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #efe5d4;
+            color: #4a3c2d;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .bq-srv-card.is-selected .bq-srv-card__dur {
+            background: #246c3f;
+            color: #ffffff;
+        }
+
+        .bq-srv-card__foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            padding-top: 10px;
+            border-top: 1px dashed #e2d6c2;
+        }
+
+        .bq-srv-card__price {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #246c3f;
+            white-space: nowrap;
+        }
+
+        .bq-srv-card__badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #7c6f60;
+            flex-shrink: 0;
+        }
+
+        .bq-srv-card.is-selected .bq-srv-card__badge {
+            color: #246c3f;
+        }
+
+        .bq-srv-card__radio {
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            border: 1.5px solid #bfb096;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            font-size: 11px;
+            color: transparent;
+            flex-shrink: 0;
+        }
+
+        .bq-srv-card.is-selected .bq-srv-card__radio {
+            border-color: #246c3f;
+            background: #246c3f;
+            color: #ffffff;
+        }
+
+        /* Elemen navigasi khusus HP disembunyikan di Desktop */
+        .bq-mobile-bar,
+        .bq-mob-back-btn {
+            display: none;
+        }
+
+        /* =========================================================
+           2. ALUR STEP-BY-STEP KHUSUS TAMPILAN HP (<= 960px)
+           Desain kartu tetap sama, hanya alurnya dibuat per-tahap
+           ========================================================= */
+        @media (max-width: 960px) {
+            html,
+            body {
+                max-width: 100%;
+                overflow-x: clip;
+            }
+
+            .bq-booking {
+                overflow-x: clip;
+                padding-bottom: 92px !important;
+            }
+
+            .bq-booking .bq-container {
+                padding-inline: 16px !important;
+                max-width: 100% !important;
+            }
+
+            .bq-booking__head {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 14px !important;
+                margin-bottom: 16px !important;
+            }
+
+            .bq-booking__title {
+                font-size: 1.7rem !important;
+                line-height: 1.15 !important;
+            }
+
+            .bq-booking__head .bq-lead {
+                display: none !important;
+            }
+
+            /* Stepper Bulat Bisa Diklik untuk Pindah Tahap di HP */
+            .bq-stepper {
+                width: 100% !important;
+                max-width: 100% !important;
+                justify-content: space-between !important;
+            }
+
+            .bq-step {
+                min-width: 0 !important;
+                flex: 1 1 0 !important;
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .bq-step__label {
+                font-size: 0.7rem !important;
+            }
+
+            /* Susun Kolom Utama & Ringkasan */
+            .bq-booking__grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 14px !important;
+            }
+
+            .bq-booking__main,
+            .bq-summary {
+                min-width: 0 !important;
+                width: 100% !important;
+            }
+
+            /* Tampilkan hanya panel yang sesuai tahap aktif di HP */
+            .bq-booking[data-mob-view="1"] #sec-capster,
+            .bq-booking[data-mob-view="1"] #sec-jadwal,
+            .bq-booking[data-mob-view="1"] #sec-data,
+            .bq-booking[data-mob-view="1"] #sec-ringkasan {
+                display: none !important;
+            }
+
+            .bq-booking[data-mob-view="2"] #sec-layanan,
+            .bq-booking[data-mob-view="2"] #sec-jadwal,
+            .bq-booking[data-mob-view="2"] #sec-data,
+            .bq-booking[data-mob-view="2"] #sec-ringkasan {
+                display: none !important;
+            }
+
+            .bq-booking[data-mob-view="3"] #sec-layanan,
+            .bq-booking[data-mob-view="3"] #sec-capster,
+            .bq-booking[data-mob-view="3"] #sec-data,
+            .bq-booking[data-mob-view="3"] #sec-ringkasan {
+                display: none !important;
+            }
+
+            .bq-booking[data-mob-view="4"] #sec-layanan,
+            .bq-booking[data-mob-view="4"] #sec-capster,
+            .bq-booking[data-mob-view="4"] #sec-jadwal {
+                display: none !important;
+            }
+
+            @keyframes bqStepFade {
+                from {
+                    opacity: 0;
+                    transform: translateY(6px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .bq-panel,
+            .bq-summary {
+                animation: bqStepFade 0.2s ease;
+            }
+
+            .bq-panel {
+                padding: 18px 14px !important;
+                border-radius: 20px !important;
+                margin-bottom: 14px !important;
+            }
+
+            .bq-panel__head {
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 6px 10px !important;
+                margin-bottom: 14px !important;
+            }
+
+            .bq-panel__head h2 {
+                font-size: 1.02rem !important;
+                margin: 0 !important;
+            }
+
+            .bq-panel__head p {
+                width: 100%;
+                font-size: 0.78rem !important;
+                order: 3;
+            }
+
+            /* Tombol Kembali Ringkas di Pojok Kanan Panel (Khusus HP) */
+            .bq-mob-back-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 5px 11px;
+                border-radius: 999px;
+                background: #efe5d4;
+                border: 1px solid #dfd3be;
+                color: #2b2118;
+                font-size: 0.74rem;
+                font-weight: 700;
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
+                order: 2;
+            }
+
+            .bq-mob-back-btn:active {
+                background: #e3d5bd;
+            }
+
+            /* Capster Grid: 2 Kolom Rapi di HP */
+            .bq-capster-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+
+            .bq-capster-choice {
+                padding: 16px 10px !important;
+                border-radius: 16px !important;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            /* Tanggal & Jam di HP */
+            .bq-schedule {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 8px !important;
+            }
+
+            .bq-date-field {
+                width: 100% !important;
+            }
+
+            .bq-slot-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+            }
+
+            .bq-slot {
+                min-height: 44px !important;
+                font-size: 0.82rem !important;
+                padding: 8px 6px !important;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            /* Form Pemesan 1 Kolom & Font 16px Anti Auto-Zoom HP */
+            .bq-form-grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 12px !important;
+            }
+
+            .bq-input {
+                font-size: 16px !important;
+                min-height: 48px !important;
+                border-radius: 12px !important;
+            }
+
+            /* Ringkasan Card di Tahap 4 */
+            .bq-summary {
+                position: static !important;
+                border-radius: 20px !important;
+                padding: 18px 16px !important;
+            }
+
+            .bq-summary #btn-open-confirm {
+                display: none !important;
+            }
+
+            /* Sticky Checkout Bar di Bawah Layar HP */
+            .bq-mobile-bar {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 990;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+                background: rgba(253, 251, 247, 0.97);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border-top: 1.5px solid #e4d8c4;
+                box-shadow: 0 -8px 24px rgba(43, 33, 24, 0.1);
+            }
+
+            .bq-mobile-bar__info {
+                flex: 1 1 auto;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .bq-mobile-bar__meta {
+                font-size: 0.74rem;
+                font-weight: 600;
+                color: #7c6f60;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .bq-mobile-bar__price {
+                font-size: 1.05rem;
+                font-weight: 900;
+                color: #2b2118;
+                line-height: 1.2;
+            }
+
+            .bq-mobile-bar__btn {
+                flex-shrink: 0;
+                padding: 12px 16px !important;
+                border-radius: 13px !important;
+                font-size: 0.88rem !important;
+                font-weight: 800 !important;
+                white-space: nowrap;
+            }
+
+            /* Modal Konfirmasi Bottom-Sheet di HP */
+            .bq-dialog[open] {
+                margin: auto auto 0 auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+
+            .bq-dialog__card--confirm {
+                border-radius: 24px 24px 0 0 !important;
+                max-height: 90dvh;
+                overflow-y: auto;
+                padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important;
+            }
+        }
+
         /* Desain Popup Kalender Tema Barber'Q (Seragam dengan Admin) */
         .flatpickr-calendar {
             background: #fdfbf7 !important;
@@ -32,7 +458,7 @@
             border-radius: 20px !important;
             box-shadow: 0 14px 34px rgba(43, 33, 24, 0.14) !important;
             padding: 14px !important;
-            width: 312px !important;
+            width: min(312px, calc(100vw - 24px)) !important;
             box-sizing: border-box !important;
             font-family: inherit !important;
         }
@@ -213,6 +639,16 @@
         .flatpickr-innerContainer {
             position: relative !important;
             z-index: 1 !important;
+            width: 100% !important;
+        }
+
+        .flatpickr-rContainer,
+        .flatpickr-weekdays,
+        .flatpickr-days,
+        .dayContainer {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
         }
 
         .flatpickr-weekdays {
@@ -227,20 +663,14 @@
             font-size: 0.78rem !important;
         }
 
-        .flatpickr-days,
-        .dayContainer {
-            width: 282px !important;
-            min-width: 282px !important;
-            max-width: 282px !important;
-        }
-
         .flatpickr-day {
             color: #2b2118 !important;
             font-weight: 600 !important;
             border-radius: 10px !important;
             height: 38px !important;
             line-height: 38px !important;
-            max-width: 38px !important;
+            max-width: calc(100% / 7 - 2px) !important;
+            flex-basis: calc(100% / 7 - 2px) !important;
             margin: 1px !important;
             border: none !important;
         }
@@ -282,7 +712,7 @@
         $tanggalMaksimal = date('Y-m-d', strtotime('+14 days'));
     @endphp
 
-    <main class="bq-page bq-booking">
+    <main class="bq-page bq-booking" id="bq-booking-root" data-mob-view="1">
         <div class="bq-container">
             <div class="bq-booking__head">
                 <div>
@@ -292,20 +722,20 @@
                         pemesan. Slot yang tampil sudah otomatis menyesuaikan ketersediaan.</p>
                 </div>
 
-                <div class="bq-stepper" aria-hidden="true">
-                    <div class="bq-step is-active" data-step="1">
+                <div class="bq-stepper" id="bq-stepper">
+                    <div class="bq-step is-active" data-step="1" role="button" tabindex="0">
                         <span class="bq-step__num">1</span>
                         <span class="bq-step__label">Layanan</span>
                     </div>
-                    <div class="bq-step" data-step="2">
+                    <div class="bq-step" data-step="2" role="button" tabindex="0">
                         <span class="bq-step__num">2</span>
                         <span class="bq-step__label">Capster</span>
                     </div>
-                    <div class="bq-step" data-step="3">
+                    <div class="bq-step" data-step="3" role="button" tabindex="0">
                         <span class="bq-step__num">3</span>
                         <span class="bq-step__label">Tanggal</span>
                     </div>
-                    <div class="bq-step" data-step="4">
+                    <div class="bq-step" data-step="4" role="button" tabindex="0">
                         <span class="bq-step__num">4</span>
                         <span class="bq-step__label">Konfirmasi</span>
                     </div>
@@ -334,28 +764,38 @@
                 <div class="bq-booking__grid">
                     <div class="bq-booking__main">
                         {{-- 1. Layanan --}}
-                        <section class="bq-panel">
+                        <section class="bq-panel" id="sec-layanan">
                             <div class="bq-panel__head">
                                 <h2>1. Pilih layanan</h2>
                                 <p>Durasi menentukan jumlah slot</p>
                             </div>
 
-                            <div class="bq-choice-list" id="pilihan-layanan">
+                            <div class="bq-srv-grid" id="pilihan-layanan">
                                 @foreach ($layanans as $l)
-                                    <button type="button" class="bq-choice" data-layanan="{{ $l->id }}"
+                                    <button type="button" class="bq-srv-card" data-layanan="{{ $l->id }}"
                                         data-nama="{{ $l->nama_layanan }}" data-harga="{{ $l->harga }}"
                                         data-durasi="{{ $l->durasi }}">
-                                        {{ $l->nama_layanan }} ({{ $l->durasi }} Jam &bull; Rp
-                                        {{ number_format($l->harga, 0, ',', '.') }})
+                                        <span class="bq-srv-card__top">
+                                            <span class="bq-srv-card__name">{{ $l->nama_layanan }}</span>
+                                            <span class="bq-srv-card__dur">{{ $l->durasi }} Jam</span>
+                                        </span>
+                                        <span class="bq-srv-card__foot">
+                                            <span class="bq-srv-card__price">Rp {{ number_format($l->harga, 0, ',', '.') }}</span>
+                                            <span class="bq-srv-card__badge">
+                                                <span class="bq-srv-card__text">Pilih</span>
+                                                <span class="bq-srv-card__radio" aria-hidden="true">&#10003;</span>
+                                            </span>
+                                        </span>
                                     </button>
                                 @endforeach
                             </div>
                         </section>
 
                         {{-- 2. Capster --}}
-                        <section class="bq-panel">
+                        <section class="bq-panel" id="sec-capster">
                             <div class="bq-panel__head">
                                 <h2>2. Pilih capster</h2>
+                                <button type="button" class="bq-mob-back-btn" data-go-step="1">&larr; Layanan</button>
                                 <p>Status ketersediaan menyesuaikan tanggal dipilih</p>
                             </div>
 
@@ -397,9 +837,10 @@
                         </section>
 
                         {{-- 3. Tanggal & slot --}}
-                        <section class="bq-panel">
+                        <section class="bq-panel" id="sec-jadwal">
                             <div class="bq-panel__head">
                                 <h2>3. Pilih tanggal &amp; jam</h2>
+                                <button type="button" class="bq-mob-back-btn" data-go-step="2">&larr; Capster</button>
                                 <p>Booking maksimal 14 hari ke depan</p>
                             </div>
 
@@ -434,9 +875,10 @@
                         </section>
 
                         {{-- 4. Data pemesan --}}
-                        <section class="bq-panel">
+                        <section class="bq-panel" id="sec-data">
                             <div class="bq-panel__head">
                                 <h2>4. Data pemesan</h2>
+                                <button type="button" class="bq-mob-back-btn" data-go-step="3">&larr; Jam</button>
                                 <p>Dipakai untuk konfirmasi WhatsApp</p>
                             </div>
 
@@ -462,7 +904,7 @@
                     </div>
 
                     {{-- Ringkasan --}}
-                    <aside class="bq-summary" aria-label="Ringkasan booking">
+                    <aside class="bq-summary" id="sec-ringkasan" aria-label="Ringkasan booking">
                         <h2 class="bq-summary__title">Ringkasan</h2>
 
                         <div class="bq-summary__row">
@@ -499,6 +941,17 @@
                     </aside>
                 </div>
             </form>
+        </div>
+
+        {{-- Sticky Checkout Bar Khusus Mobile --}}
+        <div class="bq-mobile-bar" role="region" aria-label="Ringkasan cepat booking">
+            <div class="bq-mobile-bar__info">
+                <span class="bq-mobile-bar__meta" id="mob-ringkasan-meta">Pilih layanan dulu</span>
+                <strong class="bq-mobile-bar__price" id="mob-ringkasan-total">Rp 0</strong>
+            </div>
+            <button type="button" class="bq-btn bq-btn--green bq-mobile-bar__btn" id="btn-open-confirm-mobile">
+                Lanjut &rarr;
+            </button>
         </div>
     </main>
 
@@ -581,6 +1034,7 @@
         (function () {
             'use strict';
 
+            var bookingRoot = document.getElementById('bq-booking-root');
             var form = document.getElementById('form-booking');
             var layananInput = document.getElementById('layanan_id');
             var capsterInput = document.getElementById('capster_id');
@@ -589,6 +1043,7 @@
             var namaInput = document.getElementById('nama');
             var hpInput = document.getElementById('no_hp');
             var slotContainer = document.getElementById('slot-container');
+            var btnMobileAction = document.getElementById('btn-open-confirm-mobile');
             var slotUrl = @json(route('booking.cekSlot'));
 
             var state = {
@@ -599,7 +1054,8 @@
                 capster: capsterInput.value || '',
                 capsterNama: '',
                 tanggal: tanggalInput.value || '',
-                slot: slotInput.value || ''
+                slot: slotInput.value || '',
+                mobView: 1
             };
 
             var rupiah = new Intl.NumberFormat('id-ID', {
@@ -620,6 +1076,59 @@
                 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
             ];
 
+            function isMobileScreen() {
+                return window.innerWidth <= 960;
+            }
+
+            function setMobileStep(stepNum, shouldScroll) {
+                var target = Math.max(1, Math.min(4, Number(stepNum) || 1));
+
+                // Cegah loncat ke tahap berikutnya jika tahap sebelumnya belum dipilih
+                if (target >= 2 && !state.layanan) {
+                    if (isMobileScreen()) {
+                        window.bqToast('Pilih layanan terlebih dahulu.');
+                    }
+                    target = 1;
+                } else if (target >= 3 && !state.capster) {
+                    if (isMobileScreen()) {
+                        window.bqToast('Pilih capster terlebih dahulu.');
+                    }
+                    target = 2;
+                } else if (target >= 4 && !state.slot) {
+                    if (isMobileScreen()) {
+                        window.bqToast('Pilih slot jam terlebih dahulu.');
+                    }
+                    target = 3;
+                }
+
+                state.mobView = target;
+                if (bookingRoot) {
+                    bookingRoot.setAttribute('data-mob-view', String(target));
+                }
+
+                updateStepper();
+                updateMobileActionBtn();
+
+                if (shouldScroll && isMobileScreen()) {
+                    var stepperEl = document.getElementById('bq-stepper');
+                    if (stepperEl) {
+                        var topPos = stepperEl.getBoundingClientRect().top + window.scrollY - 76;
+                        window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+                    }
+                }
+            }
+
+            function updateMobileActionBtn() {
+                if (!btnMobileAction) {
+                    return;
+                }
+                if (state.mobView === 4) {
+                    btnMobileAction.innerHTML = 'Konfirmasi &rarr;';
+                } else {
+                    btnMobileAction.innerHTML = 'Lanjut &rarr;';
+                }
+            }
+
             function formatTanggal(value) {
                 if (!value) {
                     return '—';
@@ -639,18 +1148,39 @@
             }
 
             function updateSummary() {
+                var totalFormatted = state.harga ? rupiah.format(state.harga) : 'Rp 0';
+
                 document.getElementById('ringkasan-layanan').textContent = state.layananNama || '—';
                 document.getElementById('ringkasan-capster').textContent = state.capsterNama || '—';
                 document.getElementById('ringkasan-tanggal').textContent = formatTanggal(state.tanggal);
                 document.getElementById('ringkasan-waktu').textContent = formatJam(state.slot, state.durasi);
-                document.getElementById('ringkasan-total').textContent = state.harga ? rupiah.format(state.harga) : 'Rp 0';
+                document.getElementById('ringkasan-total').textContent = totalFormatted;
                 document.getElementById('ringkasan-waktu-box').classList.toggle('is-off', !state.slot);
 
                 var box = document.getElementById('ringkasan-waktu-box');
                 var strong = box.querySelector('strong');
                 strong.style.color = state.slot ? '' : 'var(--bq-red)';
 
+                // Update Sticky Bottom Bar Mobile
+                var mobTotal = document.getElementById('mob-ringkasan-total');
+                var mobMeta = document.getElementById('mob-ringkasan-meta');
+                if (mobTotal) {
+                    mobTotal.textContent = totalFormatted;
+                }
+                if (mobMeta) {
+                    if (state.layananNama && state.capsterNama && state.slot) {
+                        mobMeta.textContent = state.capsterNama + ' • ' + String(parseInt(state.slot, 10)).padStart(2, '0') + ':00 WIB';
+                    } else if (state.layananNama && state.capsterNama) {
+                        mobMeta.textContent = state.layananNama + ' • ' + state.capsterNama;
+                    } else if (state.layananNama) {
+                        mobMeta.textContent = state.layananNama;
+                    } else {
+                        mobMeta.textContent = 'Pilih layanan dulu';
+                    }
+                }
+
                 updateStepper();
+                updateMobileActionBtn();
             }
 
             function updateStepper() {
@@ -673,9 +1203,13 @@
                 }
 
                 var aktif = 1;
-                if (state.layanan) { aktif = 2; }
-                if (state.layanan && state.capster) { aktif = 3; }
-                if (state.layanan && state.capster && state.slot) { aktif = 4; }
+                if (isMobileScreen()) {
+                    aktif = state.mobView;
+                } else {
+                    if (state.layanan) { aktif = 2; }
+                    if (state.layanan && state.capster) { aktif = 3; }
+                    if (state.layanan && state.capster && state.slot) { aktif = 4; }
+                }
 
                 var current = document.querySelector('[data-step="' + aktif + '"]');
                 if (current) {
@@ -719,16 +1253,20 @@
                 });
             }
 
-            function pilihLayanan(id) {
+            function pilihLayanan(id, autoAdvance) {
                 var btn = document.querySelector('[data-layanan="' + id + '"]');
                 if (!btn) {
                     return;
                 }
 
                 document.querySelectorAll('[data-layanan]').forEach(function (el) {
-                    el.classList.remove('is-selected');
+                    var isMatch = el === btn;
+                    el.classList.toggle('is-selected', isMatch);
+                    var txt = el.querySelector('.bq-srv-card__text');
+                    if (txt) {
+                        txt.textContent = isMatch ? 'Terpilih' : 'Pilih';
+                    }
                 });
-                btn.classList.add('is-selected');
 
                 state.layanan = id;
                 state.layananNama = btn.getAttribute('data-nama');
@@ -740,9 +1278,15 @@
 
                 updateSummary();
                 muatSlot(false);
+
+                if (autoAdvance && isMobileScreen()) {
+                    window.setTimeout(function () {
+                        setMobileStep(2, true);
+                    }, 180);
+                }
             }
 
-            function pilihCapster(id) {
+            function pilihCapster(id, autoAdvance) {
                 var btn = document.querySelector('[data-capster="' + id + '"]');
                 if (!btn || btn.getAttribute('data-libur') === '1') {
                     return;
@@ -761,15 +1305,27 @@
 
                 updateSummary();
                 muatSlot(false);
+
+                if (autoAdvance && isMobileScreen()) {
+                    window.setTimeout(function () {
+                        setMobileStep(3, true);
+                    }, 180);
+                }
             }
 
-            function tandaiSlot(jam) {
+            function tandaiSlot(jam, autoAdvance) {
                 document.querySelectorAll('.bq-slot').forEach(function (el) {
                     el.classList.toggle('is-selected', el.getAttribute('data-jam') === jam && !el.disabled);
                 });
                 state.slot = jam;
                 slotInput.value = jam;
                 updateSummary();
+
+                if (autoAdvance && isMobileScreen()) {
+                    window.setTimeout(function () {
+                        setMobileStep(4, true);
+                    }, 180);
+                }
             }
 
             var permintaanTerakhir = 0;
@@ -840,7 +1396,7 @@
 
                         if (slot.tersedia) {
                             btn.addEventListener('click', function () {
-                                tandaiSlot(slot.jam);
+                                tandaiSlot(slot.jam, true);
                             });
                         }
 
@@ -948,17 +1504,36 @@
 
             document.addEventListener('mousedown', tutupPortalBulan);
             window.addEventListener('scroll', tutupPortalBulan, true);
-            window.addEventListener('resize', tutupPortalBulan);
+            window.addEventListener('resize', function () {
+                tutupPortalBulan();
+                updateStepper();
+            });
+
+            // Klik Stepper & Tombol Kembali di HP
+            document.querySelectorAll('#bq-stepper [data-step]').forEach(function (stepEl) {
+                stepEl.addEventListener('click', function () {
+                    if (!isMobileScreen()) {
+                        return;
+                    }
+                    setMobileStep(Number(stepEl.getAttribute('data-step')), true);
+                });
+            });
+
+            document.querySelectorAll('[data-go-step]').forEach(function (backBtn) {
+                backBtn.addEventListener('click', function () {
+                    setMobileStep(Number(backBtn.getAttribute('data-go-step')), true);
+                });
+            });
 
             document.querySelectorAll('[data-layanan]').forEach(function (el) {
                 el.addEventListener('click', function () {
-                    pilihLayanan(el.getAttribute('data-layanan'));
+                    pilihLayanan(el.getAttribute('data-layanan'), true);
                 });
             });
 
             document.querySelectorAll('[data-capster]').forEach(function (el) {
                 el.addEventListener('click', function () {
-                    pilihCapster(el.getAttribute('data-capster'));
+                    pilihCapster(el.getAttribute('data-capster'), true);
                 });
             });
 
@@ -1007,30 +1582,36 @@
             var cekData = document.getElementById('cek-data-benar');
             var btnFinal = document.getElementById('btn-submit-final');
 
-            document.getElementById('btn-open-confirm').addEventListener('click', function () {
+            function bukaKonfirmasi() {
                 if (!state.layanan) {
                     window.bqToast('Pilih layanan terlebih dahulu.');
+                    setMobileStep(1, true);
                     return;
                 }
                 if (!state.capster) {
                     window.bqToast('Pilih capster terlebih dahulu.');
+                    setMobileStep(2, true);
                     return;
                 }
                 if (!state.tanggal) {
                     window.bqToast('Pilih tanggal kedatangan.');
+                    setMobileStep(3, true);
                     return;
                 }
                 if (!state.slot) {
                     window.bqToast('Pilih salah satu slot jam yang tersedia.');
+                    setMobileStep(3, true);
                     return;
                 }
                 if (!namaInput.value.trim() || !/^[a-zA-Z\s\.'-]+$/.test(namaInput.value.trim())) {
                     window.bqToast('Isi nama lengkap dengan huruf.');
+                    setMobileStep(4, true);
                     namaInput.focus();
                     return;
                 }
                 if (!/^08[0-9]{7,13}$/.test(hpInput.value.trim())) {
                     window.bqToast('Nomor WhatsApp harus diawali 08 dan berisi 9–15 digit.');
+                    setMobileStep(4, true);
                     hpInput.focus();
                     return;
                 }
@@ -1047,7 +1628,19 @@
                 btnFinal.disabled = true;
 
                 dialog.showModal();
-            });
+            }
+
+            document.getElementById('btn-open-confirm').addEventListener('click', bukaKonfirmasi);
+
+            if (btnMobileAction) {
+                btnMobileAction.addEventListener('click', function () {
+                    if (state.mobView < 4) {
+                        setMobileStep(state.mobView + 1, true);
+                    } else {
+                        bukaKonfirmasi();
+                    }
+                });
+            }
 
             cekData.addEventListener('change', function () {
                 btnFinal.disabled = !cekData.checked;
@@ -1059,32 +1652,43 @@
                 form.submit();
             });
 
-            // ---- Pulihkan nilai old() setelah validasi gagal ----
+            // ---- Pulihkan nilai old() atau preselect URL ----
             var oldSlot = slotInput.value || '';
 
             perbaruiStatusCapsterByTanggal(state.tanggal);
 
             if (state.layanan) {
-                pilihLayanan(state.layanan);
+                pilihLayanan(state.layanan, false);
             }
             if (state.capster) {
-                pilihCapster(state.capster);
+                pilihCapster(state.capster, false);
             }
             if (oldSlot) {
                 state.slot = oldSlot;
                 slotInput.value = oldSlot;
             }
-            updateSummary();
 
             var url = new URL(window.location.href);
             var preLayanan = url.searchParams.get('layanan');
             var preCapster = url.searchParams.get('capster');
             if (preLayanan && !state.layanan) {
-                pilihLayanan(preLayanan);
+                pilihLayanan(preLayanan, false);
             }
             if (preCapster && !state.capster) {
-                pilihCapster(preCapster);
+                pilihCapster(preCapster, false);
             }
+
+            // Tentukan tahap awal di HP berdasarkan data yang sudah terisi
+            var initialStep = 1;
+            if (state.layanan && state.capster && state.slot) {
+                initialStep = 4;
+            } else if (state.layanan && state.capster) {
+                initialStep = 3;
+            } else if (state.layanan) {
+                initialStep = 2;
+            }
+            setMobileStep(initialStep, false);
+            updateSummary();
         })();
     </script>
 @endpush

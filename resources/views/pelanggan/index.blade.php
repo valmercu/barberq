@@ -4,11 +4,416 @@
 @section('description', "Barber'Q — barbershop modern dengan booking online. Pilih layanan, capster, dan jadwal tanpa antre. Buka setiap hari 09:00–21:00 WIB.")
 
 @section('content')
+    <style>
+        /* Animasi label Sebelum/Sesudah (Desktop & Mobile) */
+        .bq-compare__tag,
+        .bq-compare__chip {
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            will-change: opacity, transform;
+        }
+
+        /* Toggle Flip Kartu Capster + Hilangkan Sorotan Biru/Seleksi Teks di HP */
+        .bq-capster-card {
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            outline: none;
+        }
+
+        .bq-capster-card *,
+        .bq-service-card,
+        .bq-service-card *,
+        .bq-compare__frame,
+        .bq-compare__frame * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .bq-capster-card:focus,
+        .bq-capster-card:focus-visible {
+            outline: none !important;
+            box-shadow: none;
+        }
+
+        .bq-capster-card.is-flipped .bq-capster-card__inner {
+            transform: rotateY(180deg) !important;
+        }
+
+        .bq-capster-card.is-unflipped .bq-capster-card__inner,
+        .bq-capster-card.is-unflipped:hover .bq-capster-card__inner,
+        .bq-capster-card.is-unflipped:focus .bq-capster-card__inner,
+        .bq-capster-card.is-unflipped:focus-within .bq-capster-card__inner {
+            transform: rotateY(0deg) !important;
+        }
+
+        /* Sembunyikan elemen khusus HP di layar Desktop */
+        .bq-mob-flip-hint,
+        .bq-mob-swipe-hint,
+        .bq-mob-float-cta {
+            display: none;
+        }
+
+        /* =========================================================
+           ENHANCEMENT KHUSUS TAMPILAN HP (<= 768px)
+           Tampilan Desktop (> 768px) tetap 100% menggunakan bawaan
+           ========================================================= */
+        @media (max-width: 768px) {
+            html,
+            body {
+                max-width: 100%;
+                overflow-x: clip;
+            }
+
+            main {
+                overflow-x: clip;
+                padding-bottom: 78px;
+            }
+
+            .bq-container {
+                padding-inline: 16px !important;
+            }
+
+            .bq-section {
+                padding-block: 44px !important;
+            }
+
+            .bq-section-head {
+                margin-bottom: 22px !important;
+                gap: 10px !important;
+            }
+
+            .bq-heading {
+                font-size: 1.65rem !important;
+                line-height: 1.18 !important;
+            }
+
+            .bq-lead {
+                font-size: 0.9rem !important;
+                line-height: 1.55 !important;
+            }
+
+            /* 1. HERO SECTION MOBILE */
+            .bq-hero {
+                padding-top: 22px !important;
+                padding-bottom: 38px !important;
+            }
+
+            .bq-hero__inner {
+                gap: 24px !important;
+            }
+
+            .bq-hero__title {
+                font-size: clamp(2.05rem, 8.8vw, 2.55rem) !important;
+                line-height: 1.1 !important;
+                margin-bottom: 12px !important;
+            }
+
+            .bq-hero__desc {
+                font-size: 0.92rem !important;
+                line-height: 1.55 !important;
+                margin-bottom: 18px !important;
+            }
+
+            .bq-hero__actions {
+                width: 100%;
+            }
+
+            .bq-hero__actions .bq-btn {
+                width: 100%;
+                justify-content: center;
+                min-height: 50px;
+                border-radius: 14px;
+                font-size: 0.96rem;
+                box-shadow: 0 10px 22px rgba(43, 33, 24, 0.16);
+            }
+
+            .bq-hero__team {
+                margin-top: 16px !important;
+                padding: 10px 14px;
+                border-radius: 14px;
+                background: #fbf8f1;
+                border: 1px solid #e6dccb;
+                width: 100%;
+            }
+
+            .bq-hero__visual {
+                width: 100%;
+                max-width: 340px;
+                margin-inline: auto;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .bq-hero-frame {
+                width: 100% !important;
+                max-width: 300px !important;
+                padding: 22px !important;
+                border-radius: 22px !important;
+            }
+
+            .bq-hero-frame img {
+                max-height: 175px;
+                width: auto;
+                margin-inline: auto;
+            }
+
+            .bq-open-badge {
+                position: relative !important;
+                inset: auto !important;
+                transform: none !important;
+                margin-top: -16px !important;
+                z-index: 3;
+                padding: 9px 16px !important;
+                border-radius: 999px !important;
+                box-shadow: 0 8px 20px rgba(43, 33, 24, 0.12) !important;
+            }
+
+            /* 2. LAYANAN — HORIZONTAL SWIPE CAROUSEL */
+            .bq-mob-swipe-hint {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 0.75rem;
+                font-weight: 700;
+                color: #7c6f60;
+                background: #f5efe4;
+                padding: 5px 11px;
+                border-radius: 999px;
+                margin-bottom: 12px;
+            }
+
+            .bq-service-grid {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                scroll-snap-type: x mandatory;
+                scroll-padding-inline: 16px;
+                gap: 12px !important;
+                margin-inline: -16px !important;
+                padding: 4px 16px 14px !important;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+
+            .bq-service-grid::-webkit-scrollbar {
+                display: none;
+            }
+
+            .bq-service-card {
+                flex: 0 0 80% !important;
+                max-width: 300px !important;
+                scroll-snap-align: start;
+                padding: 18px !important;
+                border-radius: 20px !important;
+                box-shadow: 0 6px 18px rgba(43, 33, 24, 0.05);
+            }
+
+            .bq-service-card__title {
+                font-size: 1.05rem !important;
+            }
+
+            .bq-service-card__desc {
+                font-size: 0.84rem !important;
+                line-height: 1.5 !important;
+            }
+
+            /* 3. CAPSTER — SWIPE CAROUSEL + TAP TO FLIP */
+            .bq-capster-grid {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                scroll-snap-type: x mandatory;
+                scroll-padding-inline: 16px;
+                gap: 14px !important;
+                margin-inline: -16px !important;
+                padding: 4px 16px 16px !important;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+
+            .bq-capster-grid::-webkit-scrollbar {
+                display: none;
+            }
+
+            .bq-capster-card {
+                flex: 0 0 82% !important;
+                max-width: 310px !important;
+                scroll-snap-align: start;
+                min-height: 410px;
+            }
+
+            .bq-mob-flip-hint {
+                position: absolute;
+                bottom: 10px;
+                right: 10px;
+                z-index: 4;
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 4px 10px;
+                border-radius: 999px;
+                background: rgba(43, 33, 24, 0.78);
+                backdrop-filter: blur(4px);
+                color: #fdfbf7;
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.02em;
+                pointer-events: none;
+            }
+
+            /* 4. BEFORE / AFTER SLIDER MOBILE */
+            .bq-compare__frame {
+                border-radius: 20px !important;
+                aspect-ratio: 4 / 3 !important;
+                min-height: 250px;
+                touch-action: pan-y;
+            }
+
+            .bq-compare__tag {
+                top: 10px !important;
+                padding: 4px 10px !important;
+                font-size: 0.66rem !important;
+            }
+
+            .bq-compare__tag--before {
+                left: 10px !important;
+            }
+
+            .bq-compare__tag--after {
+                right: 10px !important;
+            }
+
+            .bq-compare__chip {
+                bottom: 10px !important;
+                padding: 5px 10px !important;
+                font-size: 0.72rem !important;
+                max-width: 44%;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .bq-compare__chip--before {
+                left: 10px !important;
+            }
+
+            .bq-compare__chip--after {
+                right: 10px !important;
+            }
+
+            .bq-compare__knob {
+                width: 38px !important;
+                height: 38px !important;
+                font-size: 0.78rem !important;
+            }
+
+            .bq-compare__hint {
+                font-size: 0.76rem !important;
+                margin-top: 10px !important;
+            }
+
+            /* 5. CTA CARD MOBILE */
+            .bq-cta {
+                padding: 12px 16px 24px !important;
+                background: transparent !important;
+            }
+
+            .bq-cta__inner {
+                background: #efe5d4;
+                border: 1.5px solid #dfd3be;
+                border-radius: 22px;
+                padding: 24px 18px !important;
+                text-align: center;
+                flex-direction: column !important;
+                gap: 16px !important;
+            }
+
+            .bq-cta__title {
+                font-size: 1.45rem !important;
+            }
+
+            .bq-cta__inner .bq-btn {
+                width: 100%;
+                justify-content: center;
+                min-height: 48px;
+                border-radius: 13px;
+            }
+
+            /* 6. STICKY FLOATING BOOKING BAR (KHUSUS HP) */
+            .bq-mob-float-cta {
+                position: fixed;
+                left: 12px;
+                right: 12px;
+                bottom: calc(10px + env(safe-area-inset-bottom));
+                z-index: 980;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 9px 10px 9px 14px;
+                border-radius: 16px;
+                background: rgba(43, 33, 24, 0.95);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                color: #fdfbf7;
+                box-shadow: 0 10px 26px rgba(43, 33, 24, 0.28);
+                transform: translateY(130%);
+                opacity: 0;
+                pointer-events: none;
+                transition: transform 0.25s ease, opacity 0.25s ease;
+            }
+
+            .bq-mob-float-cta.is-visible {
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .bq-mob-float-cta__copy {
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+
+            .bq-mob-float-cta__title {
+                font-size: 0.84rem;
+                font-weight: 800;
+                color: #ffffff;
+                line-height: 1.2;
+            }
+
+            .bq-mob-float-cta__sub {
+                font-size: 0.7rem;
+                color: #d6c8b4;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .bq-mob-float-cta__btn {
+                flex-shrink: 0;
+                padding: 10px 15px;
+                border-radius: 12px;
+                background: #246c3f;
+                color: #ffffff;
+                font-size: 0.82rem;
+                font-weight: 800;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+        }
+    </style>
+
     @include('pelanggan.partials.nav')
 
     <main>
         {{-- ============================ HERO ============================ --}}
-        <section class="bq-hero">
+        <section class="bq-hero" id="hero-section">
             <div class="bq-container bq-hero__inner">
                 <div class="bq-hero__copy">
                     <p class="bq-eyebrow">Barbershop Pilihan Pria</p>
@@ -83,6 +488,8 @@
                         </a>
                     </div>
                 </div>
+
+                <span class="bq-mob-swipe-hint" aria-hidden="true">Geser paket &rarr;</span>
 
                 <div class="bq-service-grid">
                     @forelse ($layanans as $l)
@@ -165,6 +572,8 @@
                     ];
                 @endphp
 
+                <span class="bq-mob-swipe-hint" aria-hidden="true">Geser &amp; ketuk kartu capster &rarr;</span>
+
                 <div class="bq-capster-grid">
                     @foreach ($capsters as $index => $c)
                         @php
@@ -177,7 +586,7 @@
                                 : asset('images/barberq/' . $p['foto']);
                         @endphp
 
-                        <article class="bq-capster-card" tabindex="0" aria-label="Profil capster {{ $c->nama }}">
+                        <article class="bq-capster-card" aria-label="Profil capster {{ $c->nama }}">
                             <div class="bq-capster-card__inner">
                                 <div class="bq-capster-card__face bq-capster-card__face--front">
                                     <div class="bq-capster-card__media">
@@ -185,6 +594,7 @@
                                             style="object-fit: cover; object-position: center 15%;" loading="lazy">
                                         <span class="bq-capster-card__num"
                                             aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span>
+                                        <span class="bq-mob-flip-hint" aria-hidden="true">Ketuk profil &#8635;</span>
                                     </div>
 
                                     <div class="bq-capster-card__body">
@@ -273,13 +683,13 @@
                             <span class="bq-compare__knob">&lt;&nbsp;&gt;</span>
                         </span>
                     </div>
-                    <p class="bq-compare__hint">&larr; Gerakkan kursor ke kiri / kanan di atas gambar &rarr;</p>
+                    <p class="bq-compare__hint">&larr; Geser ke kiri / kanan di atas gambar &rarr;</p>
                 </div>
             </div>
         </section>
 
         {{-- ============================ CTA ============================ --}}
-        <section class="bq-cta">
+        <section class="bq-cta" id="cta-section">
             <div class="bq-container bq-cta__inner">
                 <div>
                     <p class="bq-eyebrow">Booking Online 24/7</p>
@@ -292,5 +702,126 @@
         </section>
     </main>
 
+    {{-- Floating Quick-Booking Bar Khusus HP --}}
+    <div class="bq-mob-float-cta" id="bq-mob-float-cta" role="region" aria-label="Pintasan booking cepat">
+        <div class="bq-mob-float-cta__copy">
+            <span class="bq-mob-float-cta__title">Barber&rsquo;Q Online</span>
+            <span class="bq-mob-float-cta__sub">Buka 09:00 &ndash; 21:00 WIB &bull; Tanpa antre</span>
+        </div>
+        <a href="{{ route('booking.reservasi') }}" class="bq-mob-float-cta__btn">
+            Booking &rarr;
+        </a>
+    </div>
+
     @include('pelanggan.partials.footer')
 @endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            'use strict';
+
+            // 1. Sinkronisasi label Sebelum / Sesudah pada slider perbandingan
+            var compareFrames = document.querySelectorAll('[data-bq-compare]');
+            compareFrames.forEach(function (frame) {
+                var beforeEls = frame.querySelectorAll('.bq-compare__tag--before, .bq-compare__chip--before');
+                var afterEls = frame.querySelectorAll('.bq-compare__tag--after, .bq-compare__chip--after');
+
+                function syncLabels() {
+                    var rawPos = frame.style.getPropertyValue('--bq-pos') || frame.getAttribute('aria-valuenow') || '50';
+                    var pos = parseFloat(rawPos);
+                    if (isNaN(pos)) {
+                        pos = 50;
+                    }
+
+                    var beforeOpacity = pos <= 14 ? 0 : (pos >= 28 ? 1 : (pos - 14) / 14);
+                    var afterOpacity = pos >= 86 ? 0 : (pos <= 72 ? 1 : (86 - pos) / 14);
+
+                    beforeEls.forEach(function (el) {
+                        el.style.opacity = beforeOpacity.toFixed(2);
+                        el.style.transform = beforeOpacity < 1 ? 'translateY(4px)' : '';
+                    });
+
+                    afterEls.forEach(function (el) {
+                        el.style.opacity = afterOpacity.toFixed(2);
+                        el.style.transform = afterOpacity < 1 ? 'translateY(4px)' : '';
+                    });
+                }
+
+                syncLabels();
+
+                var observer = new MutationObserver(syncLabels);
+                observer.observe(frame, {
+                    attributes: true,
+                    attributeFilter: ['style', 'aria-valuenow']
+                });
+            });
+
+            // 2. Toggle Flip pada kartu Capster (Desktop & HP: klik pertama putar, klik lagi putar balik)
+            document.querySelectorAll('.bq-capster-card').forEach(function (card) {
+                var inner = card.querySelector('.bq-capster-card__inner');
+
+                card.addEventListener('click', function (e) {
+                    if (e.target.closest('a')) {
+                        return;
+                    }
+                    e.stopImmediatePropagation();
+
+                    if (window.getSelection) {
+                        var sel = window.getSelection();
+                        if (sel && sel.removeAllRanges) {
+                            sel.removeAllRanges();
+                        }
+                    }
+
+                    var isCurrentlyBack = card.classList.contains('is-flipped');
+                    if (!isCurrentlyBack && inner) {
+                        var transformVal = window.getComputedStyle(inner).transform;
+                        if (transformVal && transformVal !== 'none') {
+                            var vals = transformVal.replace(/^matrix3d\(|\)$/g, '').split(',');
+                            if (vals.length === 16 && parseFloat(vals[0]) < 0) {
+                                isCurrentlyBack = true;
+                            }
+                        }
+                    }
+
+                    if (isCurrentlyBack) {
+                        card.classList.remove('is-flipped');
+                        card.classList.add('is-unflipped');
+                    } else {
+                        card.classList.remove('is-unflipped');
+                        card.classList.add('is-flipped');
+                    }
+                }, true);
+
+                card.addEventListener('mouseleave', function () {
+                    card.classList.remove('is-unflipped');
+                    card.classList.remove('is-flipped');
+                });
+            });
+
+            // 3. Tampilkan Sticky Quick-Booking Bar di HP saat melewati Hero
+            var floatBar = document.getElementById('bq-mob-float-cta');
+            var heroEl = document.getElementById('hero-section');
+            var ctaEl = document.getElementById('cta-section');
+
+            function updateMobileFloatBar() {
+                if (!floatBar || window.innerWidth > 768) {
+                    if (floatBar) {
+                        floatBar.classList.remove('is-visible');
+                    }
+                    return;
+                }
+
+                var passedHero = heroEl ? heroEl.getBoundingClientRect().bottom < 80 : window.scrollY > 320;
+                var reachedBottomCta = ctaEl ? ctaEl.getBoundingClientRect().top < (window.innerHeight - 60) : false;
+
+                floatBar.classList.toggle('is-visible', passedHero && !reachedBottomCta);
+            }
+
+            window.addEventListener('scroll', updateMobileFloatBar, { passive: true });
+            window.addEventListener('resize', updateMobileFloatBar);
+            updateMobileFloatBar();
+        })();
+    </script>
+@endpush
