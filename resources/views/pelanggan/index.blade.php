@@ -5,6 +5,17 @@
 
 @section('content')
     <style>
+        /* =========================================================
+           BACKGROUND PATTERN ASLI BARBER'Q (SERAGAM ADMIN)
+           ========================================================= */
+        body,
+        main {
+            background-color: #f5ebd9 !important;
+            background-image: url("{{ asset('images/barberq/admin/pattern.png') }}") !important;
+            background-repeat: repeat !important;
+            background-size: 360px auto !important;
+        }
+
         /* Animasi label Sebelum/Sesudah (Desktop & Mobile) */
         .bq-compare__tag,
         .bq-compare__chip {

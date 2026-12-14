@@ -39,6 +39,116 @@
             white-space: nowrap;
         }
 
+        /* Custom Dropdown Capster (Scrollable & Anti-Terblokir) */
+        .bq-capster-dd {
+            position: relative;
+            width: 100%;
+        }
+
+        .bq-capster-dd__trigger {
+            width: 100%;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 14px;
+            border-radius: 12px;
+            background-color: #fbf8f1;
+            border: 1.5px solid #dfd3be;
+            color: #2b2118;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        .bq-capster-dd__trigger:hover {
+            background-color: #f6f0e4;
+        }
+
+        .bq-capster-dd__trigger:focus,
+        .bq-capster-dd__trigger[aria-expanded="true"] {
+            outline: none;
+            border-color: #246c3f;
+            box-shadow: 0 0 0 3px rgba(36, 108, 63, 0.14);
+        }
+
+        .bq-capster-dd__arrow {
+            flex-shrink: 0;
+            color: #3f3326;
+            transition: transform 0.18s ease;
+        }
+
+        .bq-capster-dd__trigger[aria-expanded="true"] .bq-capster-dd__arrow {
+            transform: rotate(180deg);
+        }
+
+        .bq-capster-dd__menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            max-height: 210px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            background: #fdfbf7;
+            border: 1.5px solid #e2d5c1;
+            border-radius: 14px;
+            box-shadow: 0 14px 32px rgba(43, 33, 24, 0.18);
+            padding: 6px;
+            z-index: 1050;
+        }
+
+        .bq-capster-dd__menu.is-open {
+            display: block;
+        }
+
+        .bq-capster-dd__menu::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .bq-capster-dd__menu::-webkit-scrollbar-thumb {
+            background: #d5c7b2;
+            border-radius: 99px;
+        }
+
+        .bq-capster-dd__item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #2b2118;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .bq-capster-dd__item:hover {
+            background: #efe5d4;
+            color: #2b2118;
+        }
+
+        .bq-capster-dd__item.is-selected {
+            background: #246c3f;
+            color: #ffffff;
+        }
+
+        .bq-capster-dd__check {
+            display: none;
+            font-weight: 800;
+        }
+
+        .bq-capster-dd__item.is-selected .bq-capster-dd__check {
+            display: inline;
+        }
+
         /* Input Tanggal Tema Barber'Q */
         .bq-date-picker-wrap {
             position: relative;
@@ -374,13 +484,35 @@
                     @csrf
                     <!-- 1. CAPSTER -->
                     <div class="bq-cutiform__field">
-                        <label class="form-label" for="cuti-capster">Capster</label>
-                        <select name="capster_id" id="cuti-capster" class="form-select" required>
-                            <option value="">-- Pilih Capster --</option>
-                            @foreach ($capsters->where('status', 'Aktif') as $c)
-                                <option value="{{ $c->id }}">{{ $c->nama }}</option>
-                            @endforeach
-                        </select>
+                        <label class="form-label" for="cuti-capster-btn">Capster</label>
+                        <input type="hidden" name="capster_id" id="cuti-capster" value="{{ old('capster_id') }}" required>
+
+                        <div class="bq-capster-dd" id="cuti-capster-dd">
+                            <button type="button" class="bq-capster-dd__trigger" id="cuti-capster-btn"
+                                aria-expanded="false" aria-controls="cuti-capster-menu">
+                                <span id="cuti-capster-label">-- Pilih Capster --</span>
+                                <svg class="bq-capster-dd__arrow" width="15" height="15" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+
+                            <div class="bq-capster-dd__menu" id="cuti-capster-menu" role="listbox">
+                                <div class="bq-capster-dd__item {{ old('capster_id') == '' ? 'is-selected' : '' }}"
+                                    data-value="" role="option">
+                                    <span>-- Pilih Capster --</span>
+                                    <span class="bq-capster-dd__check" aria-hidden="true">&#10003;</span>
+                                </div>
+                                @foreach ($capsters->where('status', 'Aktif') as $c)
+                                    <div class="bq-capster-dd__item {{ (string) old('capster_id') === (string) $c->id ? 'is-selected' : '' }}"
+                                        data-value="{{ $c->id }}" role="option">
+                                        <span>{{ $c->nama }}</span>
+                                        <span class="bq-capster-dd__check" aria-hidden="true">&#10003;</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
 
                     <!-- 2. JENIS CUTI / LIBUR -->
@@ -512,6 +644,83 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
     <script>
+        // Custom Dropdown Capster
+        (function () {
+            const ddBtn = document.getElementById('cuti-capster-btn');
+            const ddMenu = document.getElementById('cuti-capster-menu');
+            const ddLabel = document.getElementById('cuti-capster-label');
+            const ddHidden = document.getElementById('cuti-capster');
+
+            if (!ddBtn || !ddMenu || !ddLabel || !ddHidden) return;
+
+            const ddItems = ddMenu.querySelectorAll('.bq-capster-dd__item');
+
+            function tutupDdCapster() {
+                ddMenu.classList.remove('is-open');
+                ddBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            function bukaDdCapster() {
+                ddMenu.classList.add('is-open');
+                ddBtn.setAttribute('aria-expanded', 'true');
+                const selected = ddMenu.querySelector('.bq-capster-dd__item.is-selected');
+                if (selected) {
+                    selected.scrollIntoView({ block: 'nearest' });
+                }
+            }
+
+            function sinkronAwalCapster() {
+                if (!ddHidden.value) return;
+                ddItems.forEach((item) => {
+                    const isMatch = String(item.dataset.value) === String(ddHidden.value);
+                    item.classList.toggle('is-selected', isMatch);
+                    if (isMatch) {
+                        ddLabel.textContent = item.querySelector('span').textContent.trim();
+                    }
+                });
+            }
+
+            ddBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (ddMenu.classList.contains('is-open')) {
+                    tutupDdCapster();
+                } else {
+                    bukaDdCapster();
+                }
+            });
+
+            ddItems.forEach((item) => {
+                item.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const val = item.dataset.value || '';
+                    ddHidden.value = val;
+                    ddLabel.textContent = item.querySelector('span').textContent.trim();
+
+                    ddItems.forEach((el) => el.classList.remove('is-selected'));
+                    item.classList.add('is-selected');
+
+                    ddHidden.dispatchEvent(new Event('change', { bubbles: true }));
+                    tutupDdCapster();
+                });
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('#cuti-capster-dd')) {
+                    tutupDdCapster();
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    tutupDdCapster();
+                }
+            });
+
+            sinkronAwalCapster();
+        })();
+
         const jenisSelect = document.getElementById('cuti-jenis');
         const pickerInput = document.getElementById('cuti-tanggal-picker');
         const mulaiInput = document.getElementById('cuti-mulai');
@@ -726,6 +935,12 @@
 
         if (formCuti) {
             formCuti.addEventListener('submit', function (e) {
+                if (!document.getElementById('cuti-capster').value) {
+                    e.preventDefault();
+                    alert('Silakan pilih capster terlebih dahulu.');
+                    document.getElementById('cuti-capster-btn').focus();
+                    return;
+                }
                 if (!mulaiInput.value || !selesaiInput.value) {
                     e.preventDefault();
                     alert('Silakan pilih tanggal cuti / libur terlebih dahulu.');

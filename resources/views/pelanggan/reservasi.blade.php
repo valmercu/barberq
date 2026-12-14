@@ -5,6 +5,16 @@
 @section('content')
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <style>
+        /* =========================================================
+           BACKGROUND PATTERN JAM & KURSI BARBER (SERAGAM ADMIN)
+           ========================================================= */
+        .bq-booking {
+            background-color: #f5ebd9 !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23cbb89c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='0.34'%3E%3Ccircle cx='55' cy='55' r='31'/%3E%3Ccircle cx='55' cy='55' r='26'/%3E%3Cline x1='55' y1='32' x2='55' y2='35'/%3E%3Cline x1='78' y1='55' x2='75' y2='55'/%3E%3Cline x1='55' y1='78' x2='55' y2='75'/%3E%3Cline x1='32' y1='55' x2='35' y2='55'/%3E%3Cpolyline points='55 39 55 55 66 61'/%3E%3Ccircle cx='55' cy='55' r='2.5' fill='%23cbb89c'/%3E%3Crect x='145' y='30' width='40' height='26' rx='8'/%3E%3Crect x='156' y='21' width='18' height='9' rx='4'/%3E%3Crect x='141' y='60' width='48' height='11' rx='5'/%3E%3Cline x1='137' y1='52' x2='137' y2='67'/%3E%3Cline x1='193' y1='52' x2='193' y2='67'/%3E%3Cline x1='165' y1='71' x2='165' y2='86'/%3E%3Cpath d='M148 86 h34'/%3E%3Cpath d='M152 78 h26'/%3E%3Crect x='35' y='140' width='40' height='26' rx='8'/%3E%3Crect x='46' y='131' width='18' height='9' rx='4'/%3E%3Crect x='31' y='170' width='48' height='11' rx='5'/%3E%3Cline x1='27' y1='162' x2='27' y2='177'/%3E%3Cline x1='83' y1='162' x2='83' y2='177'/%3E%3Cline x1='55' y1='181' x2='55' y2='196'/%3E%3Cpath d='M38 196 h34'/%3E%3Cpath d='M42 188 h26'/%3E%3Ccircle cx='165' cy='165' r='31'/%3E%3Ccircle cx='165' cy='165' r='26'/%3E%3Cline x1='165' y1='142' x2='165' y2='145'/%3E%3Cline x1='188' y1='165' x2='185' y2='165'/%3E%3Cline x1='165' y1='188' x2='165' y2='185'/%3E%3Cline x1='142' y1='165' x2='145' y2='165'/%3E%3Cpolyline points='165 149 165 165 176 171'/%3E%3Ccircle cx='165' cy='165' r='2.5' fill='%23cbb89c'/%3E%3C/g%3E%3C/svg%3E") !important;
+            background-repeat: repeat !important;
+            background-size: 220px 220px !important;
+        }
+
         /* Rapikan input tanggal agar menyatu dengan tema & tanpa ikon ganda */
         .bq-date-field {
             cursor: pointer;
@@ -1083,7 +1093,6 @@
             function setMobileStep(stepNum, shouldScroll) {
                 var target = Math.max(1, Math.min(4, Number(stepNum) || 1));
 
-                // Cegah loncat ke tahap berikutnya jika tahap sebelumnya belum dipilih
                 if (target >= 2 && !state.layanan) {
                     if (isMobileScreen()) {
                         window.bqToast('Pilih layanan terlebih dahulu.');
@@ -1161,7 +1170,6 @@
                 var strong = box.querySelector('strong');
                 strong.style.color = state.slot ? '' : 'var(--bq-red)';
 
-                // Update Sticky Bottom Bar Mobile
                 var mobTotal = document.getElementById('mob-ringkasan-total');
                 var mobMeta = document.getElementById('mob-ringkasan-meta');
                 if (mobTotal) {
@@ -1424,7 +1432,6 @@
                 }
             }
 
-            // Custom dropdown bulan portal seragam dengan admin
             var monthPortalEl = null;
 
             function tutupPortalBulan() {
@@ -1509,7 +1516,6 @@
                 updateStepper();
             });
 
-            // Klik Stepper & Tombol Kembali di HP
             document.querySelectorAll('#bq-stepper [data-step]').forEach(function (stepEl) {
                 stepEl.addEventListener('click', function () {
                     if (!isMobileScreen()) {
@@ -1570,14 +1576,12 @@
                 }
             });
 
-            // Auto refresh ketersediaan tanpa menghapus pilihan yang masih valid
             window.setInterval(function () {
                 if (state.layanan && state.capster && state.tanggal) {
                     muatSlot(true);
                 }
             }, 6000);
 
-            // ---- Dialog konfirmasi ----
             var dialog = document.getElementById('dialog-konfirmasi');
             var cekData = document.getElementById('cek-data-benar');
             var btnFinal = document.getElementById('btn-submit-final');
@@ -1652,7 +1656,6 @@
                 form.submit();
             });
 
-            // ---- Pulihkan nilai old() atau preselect URL ----
             var oldSlot = slotInput.value || '';
 
             perbaruiStatusCapsterByTanggal(state.tanggal);
@@ -1678,7 +1681,6 @@
                 pilihCapster(preCapster, false);
             }
 
-            // Tentukan tahap awal di HP berdasarkan data yang sudah terisi
             var initialStep = 1;
             if (state.layanan && state.capster && state.slot) {
                 initialStep = 4;
