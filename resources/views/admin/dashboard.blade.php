@@ -21,8 +21,7 @@
                     <input type="hidden" name="status" value="{{ request('status') }}">
                 @endif
                 <label class="small text-muted mb-0">Periode:</label>
-                <select name="bulan" class="form-select form-select-sm" style="width: auto;"
-                    onchange="this.form.submit()">
+                <select name="bulan" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
                     <option value="">-- Semua Bulan --</option>
                     @foreach ($daftarBulan as $bln)
                         <option value="{{ $bln }}" {{ $bulanFilter === $bln ? 'selected' : '' }}>
@@ -108,7 +107,7 @@
                         <th>Pelanggan</th>
                         <th>Layanan</th>
                         <th>Capster</th>
-                        <th>Tanggal & Jam</th>
+                        <th>Tanggal &amp; Jam</th>
                         <th>Status</th>
                     </tr>
                 </thead>
@@ -140,7 +139,6 @@
 
                             $waktuMulai = \Carbon\Carbon::parse($b->jadwalCapster->tanggal . ' ' . $b->slot_jam);
                             $waktuSelesai = $waktuMulai->copy()->addHours((int) $b->layananHarga->durasi);
-                            $isLewatJam = now()->greaterThan($waktuMulai);
                             $isLewatSelesai = now()->greaterThanOrEqualTo($waktuSelesai);
                             $sudahWaktunya = now()->greaterThanOrEqualTo($waktuMulai);
 
@@ -181,8 +179,8 @@
                                 'reschedule_url' => route('admin.booking.reschedule', $b->id),
                             ];
                         @endphp
-                        <tr class="row-clickable {{ $rowStateClass }}"
-                            data-booking-id="{{ $b->id }}" onclick="toggleDropdownPesanan({{ $b->id }}, this)">
+                        <tr class="row-clickable {{ $rowStateClass }}" data-booking-id="{{ $b->id }}"
+                            onclick="toggleDropdownPesanan({{ $b->id }}, this)">
                             <td class="fw-bold text-nowrap">
                                 <span class="chevron-icon text-muted me-1">▼</span>
                                 {{ $b->kode_booking }}
@@ -203,11 +201,6 @@
                                 <div>{{ $tglTabel }}</div>
                                 <div class="d-flex align-items-center gap-2 mt-1">
                                     <span class="bq-timepill">{{ $rentangJam }}</span>
-                                    @if ($isLewatSelesai)
-                                        <span class="bq-timeflag">Lewat Jadwal</span>
-                                    @elseif ($sudahWaktunya)
-                                        <span class="bq-timeflag">Jam Mulai Lewat</span>
-                                    @endif
                                 </div>
                             </td>
                             <td>
@@ -238,8 +231,7 @@
                                             </div>
                                             <div class="small text-muted">
                                                 Capster:
-                                                <strong
-                                                    class="text-dark">{{ $b->jadwalCapster->capster->nama }}</strong>
+                                                <strong class="text-dark">{{ $b->jadwalCapster->capster->nama }}</strong>
                                             </div>
                                         </div>
                                         <div class="col-md-4">
@@ -261,7 +253,8 @@
                                         <span class="small fw-semibold text-muted">Tindakan Admin:</span>
                                         <div class="d-flex flex-wrap gap-2">
                                             @if ($b->status === 'Menunggu Konfirmasi')
-                                                <form method="POST" action="{{ route('admin.booking.status', $b->id) }}">
+                                                <form method="POST" action="{{ route('admin.booking.status', $b->id) }}"
+                                                    class="form-acc-ajax" data-booking-id="{{ $b->id }}">
                                                     @csrf
                                                     <input type="hidden" name="status" value="Terkonfirmasi">
                                                     <button type="submit" class="btn btn-success btn-sm fw-semibold">
@@ -273,7 +266,8 @@
                                                     class="btn btn-success btn-sm fw-semibold">
                                                     Kirim Konfirmasi WA
                                                 </a>
-                                                <form method="POST" action="{{ route('admin.booking.status', $b->id) }}">
+                                                <form method="POST" action="{{ route('admin.booking.status', $b->id) }}"
+                                                    class="form-selesai-ajax" data-booking-id="{{ $b->id }}">
                                                     @csrf
                                                     <input type="hidden" name="status" value="Selesai">
                                                     <button type="submit" class="btn btn-primary btn-sm fw-semibold"
@@ -284,14 +278,12 @@
                                             @endif
 
                                             <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold"
-                                                data-aksi="{{ json_encode($aksiPayload) }}"
-                                                onclick="bukaModalReschedule(this)">
+                                                data-aksi="{{ json_encode($aksiPayload) }}" onclick="bukaModalReschedule(this)">
                                                 Pindah Jadwal
                                             </button>
 
                                             <button type="button" class="btn btn-outline-danger btn-sm fw-semibold"
-                                                data-aksi="{{ json_encode($aksiPayload) }}"
-                                                onclick="bukaModalBatal(this)">
+                                                data-aksi="{{ json_encode($aksiPayload) }}" onclick="bukaModalBatal(this)">
                                                 Tolak / Batalkan
                                             </button>
                                         </div>
@@ -314,38 +306,38 @@
 @endsection
 
 @push('modals')
-    <!-- POP-UP MODAL KONFIRMASI WHATSAPP SETELAH ACC -->
-    @if (session('wa_modal'))
-        <div class="modal fade bq-modal" id="modalWaKonfirmasi" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header bq-modal__head bq-modal__hebq--green">
-                        <h6 class="modal-title fw-bold mb-0">Pesanan Di-ACC — Kirim Konfirmasi WA</h6>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <!-- POP-UP MODAL KONFIRMASI WHATSAPP SETELAH ACC (SELALU RENDER AGAR BISA DIPANGGIL AJAX TANPA RELOAD) -->
+    <div class="modal fade bq-modal" id="modalWaKonfirmasi" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bq-modal__head bq-modal__hebq--green">
+                    <h6 class="modal-title fw-bold mb-0">Pesanan Di-ACC — Kirim Konfirmasi WA</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="mb-2">
+                        Booking <strong id="wa-modal-kode">{{ session('wa_modal.kode') }}</strong> atas nama
+                        <strong id="wa-modal-nama">{{ session('wa_modal.nama') }}</strong>
+                        (<span id="wa-modal-hp">{{ session('wa_modal.no_hp') }}</span>) telah terkonfirmasi.
+                    </p>
+                    <div class="alert alert-warning small mb-3">
+                        Pesan konfirmasi otomatis telah disiapkan beserta pengingat agar pelanggan hadir
+                        <strong>30 menit sebelum jadwal</strong> (pukul
+                        <strong id="wa-modal-jam-hadir">{{ session('wa_modal.jam_hadir') ? session('wa_modal.jam_hadir') . ' WIB' : '' }}</strong>
+                        untuk jadwal cukur <span id="wa-modal-jam-cukur">{{ session('wa_modal.jam_cukur') }}</span> WIB).
                     </div>
-                    <div class="modal-body p-4">
-                        <p class="mb-2">
-                            Booking <strong>{{ session('wa_modal.kode') }}</strong> atas nama
-                            <strong>{{ session('wa_modal.nama') }}</strong> ({{ session('wa_modal.no_hp') }}) telah
-                            terkonfirmasi.
-                        </p>
-                        <div class="alert alert-warning small mb-3">
-                            Pesan konfirmasi otomatis telah disiapkan beserta pengingat agar pelanggan hadir
-                            <strong>30 menit sebelum jadwal</strong> (pukul <strong>{{ session('wa_modal.jam_hadir') }}
-                                WIB</strong> untuk jadwal cukur {{ session('wa_modal.jam_cukur') }} WIB).
-                        </div>
-                        <div class="d-flex gap-2 justify-content-end">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
-                            <a href="{{ session('wa_modal.url') }}" target="_blank" class="btn btn-success fw-semibold"
-                                onclick="bootstrap.Modal.getInstance(document.getElementById('modalWaKonfirmasi')).hide()">
-                                Kirim Pesan WA Sekarang
-                            </a>
-                        </div>
+                    <div class="d-flex gap-2 justify-content-end">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+                        <a href="{{ session('wa_modal.url', '#') }}" id="wa-modal-url" target="_blank"
+                            class="btn btn-success fw-semibold"
+                            onclick="bootstrap.Modal.getInstance(document.getElementById('modalWaKonfirmasi'))?.hide()">
+                            Kirim Pesan WA Sekarang
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
-    @endif
+    </div>
 
     <!-- POP-UP MODAL KONFIRMASI TOLAK / BATALKAN PESANAN -->
     <div class="modal fade bq-modal" id="modalKonfirmasiBatal" tabindex="-1" aria-hidden="true">
@@ -358,6 +350,7 @@
                 <form method="POST" id="form-konfirmasi-batal" action="">
                     @csrf
                     <input type="hidden" name="status" value="Dibatalkan">
+                    <input type="hidden" id="batal-booking-id">
                     <div class="modal-body p-4">
                         <p class="small text-muted mb-3">
                             Apakah Anda yakin ingin menolak/membatalkan pesanan berikut? Slot jam akan otomatis dibuka
@@ -451,8 +444,7 @@
                         <div class="row g-2 mb-3">
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold mb-1">Capster Baru</label>
-                                <select name="capster_id" id="resc-capster-id" class="form-select form-select-sm"
-                                    required>
+                                <select name="capster_id" id="resc-capster-id" class="form-select form-select-sm" required>
                                     @foreach ($capsters->where('status', 'Aktif') as $c)
                                         <option value="{{ $c->id }}">{{ $c->nama }}</option>
                                     @endforeach
@@ -490,7 +482,7 @@
 @push('scripts')
     @if (session('wa_modal'))
         <script>
-            document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('DOMContentLoaded', function () {
                 const modalWa = new bootstrap.Modal(document.getElementById('modalWaKonfirmasi'));
                 modalWa.show();
             });
@@ -513,8 +505,8 @@
             );
         }
 
-        // Pulihkan dropdown yang terbuka setelah halaman reload (misal setelah ACC / Reschedule)
-        document.addEventListener('DOMContentLoaded', function() {
+        // Pulihkan dropdown yang terbuka setelah halaman reload
+        document.addEventListener('DOMContentLoaded', function () {
             openDropdownIds.forEach(id => {
                 const rowEl = document.querySelector(`#tbody-pesanan tr[data-booking-id="${id}"]`);
                 const detailRow = document.getElementById(`dropdown-pesanan-${id}`);
@@ -524,6 +516,83 @@
                 }
             });
         });
+
+        // --- HELPER: SYNC TABEL PESANAN & STATISTIK TANPA REFRESH HALAMAN ---
+        let kodePesananTerakhir = new Set(
+            Array.from(document.querySelectorAll('#tbody-pesanan tr[data-booking-id] td:first-child'))
+                .map(td => td.textContent.replace('▼', '').trim())
+                .filter(kode => kode.startsWith('BQ-'))
+        );
+
+        function bunyiNotifPesananBaru() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            } catch (e) { }
+        }
+
+        async function syncDashboardData(cekNotif = false) {
+            try {
+                const urlObj = new URL(window.location.href);
+                urlObj.searchParams.set('_rt', Date.now());
+
+                const res = await fetch(urlObj.toString(), {
+                    cache: 'no-store',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!res.ok) return;
+
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                const kodeBaruList = Array.from(doc.querySelectorAll('#tbody-pesanan tr[data-booking-id] td:first-child'))
+                    .map(td => td.textContent.replace('▼', '').trim())
+                    .filter(kode => kode.startsWith('BQ-'));
+
+                if (cekNotif) {
+                    const adaPesananBaru = kodeBaruList.some(kode => !kodePesananTerakhir.has(kode));
+                    if (adaPesananBaru) {
+                        bunyiNotifPesananBaru();
+                        document.title = '(Pesanan Baru!) Dashboard Admin - Barber\'Q';
+                        setTimeout(() => {
+                            document.title = 'Dashboard Admin - Barber\'Q';
+                        }, 5000);
+                    }
+                }
+                kodePesananTerakhir = new Set(kodeBaruList);
+
+                openDropdownIds.forEach(id => {
+                    const rowBaru = doc.querySelector(`#tbody-pesanan tr[data-booking-id="${id}"]`);
+                    const detailBaru = doc.getElementById(`dropdown-pesanan-${id}`);
+                    if (rowBaru && detailBaru) {
+                        rowBaru.classList.add('row-expanded');
+                        detailBaru.classList.remove('d-none');
+                    }
+                });
+
+                ['tbody-pesanan', 'box-statistik'].forEach(id => {
+                    const elBaru = doc.getElementById(id);
+                    const elLama = document.getElementById(id);
+                    if (elBaru && elLama && elLama.innerHTML !== elBaru.innerHTML) {
+                        elLama.innerHTML = elBaru.innerHTML;
+                    }
+                });
+            } catch (e) {
+                console.warn('Sync dashboard tertunda:', e);
+            }
+        }
 
         // --- 0. DROPDOWN DETAIL & AKSI ANTRIAN PESANAN ---
         function toggleDropdownPesanan(id, rowEl) {
@@ -564,7 +633,7 @@
             btnSubmit.textContent = 'Simpan Jadwal Baru';
 
             loadSlotReschedule();
-            new bootstrap.Modal(document.getElementById('modalRescheduleBooking')).show();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRescheduleBooking')).show();
         }
 
         function aturAlasanBatalAdmin() {
@@ -584,6 +653,7 @@
             const data = JSON.parse(btn.dataset.aksi);
 
             document.getElementById('form-konfirmasi-batal').action = data.status_url;
+            document.getElementById('batal-booking-id').value = data.id;
             document.getElementById('batal-kode').textContent = data.kode;
             document.getElementById('batal-nama').textContent = `${data.nama} (${data.no_hp})`;
             document.getElementById('batal-layanan').textContent = data.layanan_nama;
@@ -596,15 +666,55 @@
             btnSubmit.disabled = false;
             btnSubmit.textContent = 'Ya, Tolak / Batalkan';
 
-            new bootstrap.Modal(document.getElementById('modalKonfirmasiBatal')).show();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalKonfirmasiBatal')).show();
         }
 
+        // --- SUBMIT TOLAK / BATALKAN TANPA REFRESH ---
         const formBatal = document.getElementById('form-konfirmasi-batal');
         if (formBatal) {
-            formBatal.addEventListener('submit', function() {
+            formBatal.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
                 const btnSubmit = document.getElementById('btn-submit-batal');
+                const bookingId = document.getElementById('batal-booking-id').value;
                 btnSubmit.disabled = true;
                 btnSubmit.textContent = 'Memproses...';
+
+                try {
+                    const token = formBatal.querySelector('input[name="_token"]')?.value ||
+                        document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+                    const res = await fetch(formBatal.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': token
+                        },
+                        body: new FormData(formBatal)
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok || !data.success) {
+                        const firstErr = data.errors ? Object.values(data.errors)[0][0] : null;
+                        throw new Error(firstErr || data.message || 'Gagal membatalkan pesanan.');
+                    }
+
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalKonfirmasiBatal')).hide();
+
+                    if (bookingId) {
+                        openDropdownIds.delete(String(bookingId));
+                        simpanStateDropdown();
+                    }
+
+                    await syncDashboardData(false);
+                } catch (err) {
+                    alert(err.message);
+                } finally {
+                    btnSubmit.disabled = false;
+                    btnSubmit.textContent = 'Ya, Tolak / Batalkan';
+                }
             });
         }
 
@@ -671,89 +781,205 @@
 
         if (rescCapster) rescCapster.addEventListener('change', loadSlotReschedule);
         if (rescTanggal) rescTanggal.addEventListener('change', loadSlotReschedule);
+
+        // --- SUBMIT PINDAH JADWAL (RESCHEDULE) TANPA REFRESH ---
         if (formResc) {
-            formResc.addEventListener('submit', function() {
+            formResc.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
                 const btnSubmit = document.getElementById('btn-submit-resc');
                 btnSubmit.disabled = true;
                 btnSubmit.textContent = 'Menyimpan...';
+
+                try {
+                    const token = formResc.querySelector('input[name="_token"]')?.value ||
+                        document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+                    const res = await fetch(formResc.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': token
+                        },
+                        body: new FormData(formResc)
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok || !data.success) {
+                        const firstErr = data.errors ? Object.values(data.errors)[0][0] : null;
+                        throw new Error(firstErr || data.message || 'Gagal memindahkan jadwal.');
+                    }
+
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRescheduleBooking')).hide();
+                    await syncDashboardData(false);
+                } catch (err) {
+                    alert(err.message);
+                    btnSubmit.disabled = false;
+                } finally {
+                    btnSubmit.textContent = 'Simpan Jadwal Baru';
+                }
             });
         }
 
         // --- 2. REAL-TIME AUTO-REFRESH (PAUSE SAAT MODAL AKTIF + PERTAHANKAN DROPDOWN TERBUKA) ---
-        let kodePesananTerakhir = new Set(
-            Array.from(document.querySelectorAll('#tbody-pesanan tr[data-booking-id] td:first-child'))
-            .map(td => td.textContent.replace('▼', '').trim())
-            .filter(kode => kode.startsWith('BQ-'))
-        );
+        setInterval(() => {
+            if (document.querySelector('.modal.show')) return;
+            syncDashboardData(true);
+        }, 3000);
 
-        function bunyiNotifPesananBaru() {
-            try {
-                const ctx = new(window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, ctx.currentTime);
-                gain.gain.setValueAtTime(0.15, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.35);
-            } catch (e) {}
+        // --- 3. POP-UP WHATSAPP & ACC PESANAN TANPA REFRESH ---
+        function tampilkanModalWa(waData) {
+            if (!waData) return;
+
+            let modalEl = document.getElementById('modalWaKonfirmasi');
+            if (!modalEl) {
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = `
+                    <div class="modal fade bq-modal" id="modalWaKonfirmasi" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header bq-modal__head bq-modal__hebq--green">
+                                    <h6 class="modal-title fw-bold mb-0">Pesanan Di-ACC — Kirim Konfirmasi WA</h6>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <p class="mb-2">
+                                        Booking <strong id="wa-modal-kode"></strong> atas nama
+                                        <strong id="wa-modal-nama"></strong> (<span id="wa-modal-hp"></span>) telah terkonfirmasi.
+                                    </p>
+                                    <div class="alert alert-warning small mb-3">
+                                        Pesan konfirmasi otomatis telah disiapkan beserta pengingat agar pelanggan hadir
+                                        <strong>30 menit sebelum jadwal</strong> (pukul <strong id="wa-modal-jam-hadir"></strong>
+                                        untuk jadwal cukur <span id="wa-modal-jam-cukur"></span> WIB).
+                                    </div>
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+                                        <a href="#" id="wa-modal-url" target="_blank" class="btn btn-success fw-semibold"
+                                            onclick="bootstrap.Modal.getInstance(document.getElementById('modalWaKonfirmasi'))?.hide()">
+                                            Kirim Pesan WA Sekarang
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(wrapper.firstElementChild);
+                modalEl = document.getElementById('modalWaKonfirmasi');
+            }
+
+            const setElText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text ?? '';
+            };
+
+            setElText('wa-modal-kode', waData.kode);
+            setElText('wa-modal-nama', waData.nama);
+            setElText('wa-modal-hp', waData.no_hp);
+            setElText('wa-modal-jam-hadir', `${waData.jam_hadir} WIB`);
+            setElText('wa-modal-jam-cukur', waData.jam_cukur);
+
+            const urlEl = document.getElementById('wa-modal-url');
+            if (urlEl && waData.url) {
+                urlEl.href = waData.url;
+            }
+
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
 
-        setInterval(async () => {
-            if (document.querySelector('.modal.show')) return;
+        document.addEventListener('submit', async function (e) {
+            const form = e.target.closest('.form-acc-ajax');
+            if (!form) return;
+
+            e.preventDefault();
+
+            const btn = form.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            const bookingId = form.dataset.bookingId;
+
+            btn.disabled = true;
+            btn.innerHTML = 'Memproses...';
 
             try {
-                const urlObj = new URL(window.location.href);
-                urlObj.searchParams.set('_rt', Date.now());
+                const token = form.querySelector('input[name="_token"]')?.value ||
+                    document.querySelector('meta[name="csrf-token"]')?.content || '';
 
-                const res = await fetch(urlObj.toString(), {
-                    cache: 'no-store',
+                const res = await fetch(form.action, {
+                    method: 'POST',
                     headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': token
+                    },
+                    body: new FormData(form)
                 });
 
-                if (!res.ok) return;
+                const data = await res.json();
 
-                const html = await res.text();
-                const doc = new DOMParser().parseFromString(html, 'text/html');
-
-                const kodeBaruList = Array.from(doc.querySelectorAll('#tbody-pesanan tr[data-booking-id] td:first-child'))
-                    .map(td => td.textContent.replace('▼', '').trim())
-                    .filter(kode => kode.startsWith('BQ-'));
-
-                const adaPesananBaru = kodeBaruList.some(kode => !kodePesananTerakhir.has(kode));
-                if (adaPesananBaru) {
-                    bunyiNotifPesananBaru();
-                    document.title = '(Pesanan Baru!) Dashboard Admin - Barber\'Q';
-                    setTimeout(() => {
-                        document.title = 'Dashboard Admin - Barber\'Q';
-                    }, 5000);
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || 'Gagal mengonfirmasi pesanan.');
                 }
-                kodePesananTerakhir = new Set(kodeBaruList);
 
-                openDropdownIds.forEach(id => {
-                    const rowBaru = doc.querySelector(`#tbody-pesanan tr[data-booking-id="${id}"]`);
-                    const detailBaru = doc.getElementById(`dropdown-pesanan-${id}`);
-                    if (rowBaru && detailBaru) {
-                        rowBaru.classList.add('row-expanded');
-                        detailBaru.classList.remove('d-none');
-                    }
-                });
+                // Sinkronkan baris tabel (badge Terkonfirmasi + tombol Tandai Selesai) tanpa reload
+                await syncDashboardData(false);
 
-                ['tbody-pesanan', 'box-statistik'].forEach(id => {
-                    const elBaru = doc.getElementById(id);
-                    const elLama = document.getElementById(id);
-                    if (elBaru && elLama && elLama.innerHTML !== elBaru.innerHTML) {
-                        elLama.innerHTML = elBaru.innerHTML;
-                    }
-                });
-            } catch (e) {
-                console.warn('Sync dashboard tertunda:', e);
+                // Munculkan pop-up modal WhatsApp tanpa reload
+                tampilkanModalWa(data.wa_modal);
+
+            } catch (err) {
+                alert(err.message);
+                btn.disabled = false;
+                btn.innerHTML = originalText;
             }
-        }, 3000);
+        });
+
+        // --- 4. TANDAI SELESAI TANPA REFRESH & POSISI SCROLL TETAP ---
+        document.addEventListener('submit', async function (e) {
+            const form = e.target.closest('.form-selesai-ajax');
+            if (!form) return;
+
+            e.preventDefault();
+
+            const btn = form.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            const bookingId = form.dataset.bookingId;
+
+            btn.disabled = true;
+            btn.innerHTML = 'Menyimpan...';
+
+            try {
+                const token = form.querySelector('input[name="_token"]')?.value ||
+                    document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': token
+                    },
+                    body: new FormData(form)
+                });
+
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || 'Gagal menandai pesanan selesai.');
+                }
+
+                openDropdownIds.delete(String(bookingId));
+                simpanStateDropdown();
+
+                // Hapus pesanan selesai dari antrian & update statistik pendapatan tanpa reload
+                await syncDashboardData(false);
+
+            } catch (err) {
+                alert(err.message);
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
     </script>
 @endpush

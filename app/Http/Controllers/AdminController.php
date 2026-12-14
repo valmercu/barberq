@@ -11,7 +11,6 @@ use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-
 class AdminController extends Controller
 {
     public function __construct()
@@ -173,9 +172,11 @@ class AdminController extends Controller
         if ($statusBaru === 'Selesai' && now()->lessThan($waktuMulai)) {
             $tglFmt = $waktuMulai->format('d-m-Y');
             $jamFmt = $waktuMulai->format('H:i');
-            return back()->withErrors([
-                'status_error' => "Pesanan {$booking->kode_booking} dijadwalkan pada {$tglFmt} pukul {$jamFmt} WIB. Tombol Selesai baru aktif saat jadwal dimulai.",
-            ]);
+            $errMsg = "Pesanan {$booking->kode_booking} dijadwalkan pada {$tglFmt} pukul {$jamFmt} WIB. Tombol Selesai baru aktif saat jadwal dimulai.";
+
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $errMsg], 422)
+                : back()->withErrors(['status_error' => $errMsg]);
         }
 
         $booking->status = $statusBaru;
@@ -201,23 +202,41 @@ class AdminController extends Controller
                 . "Mohon hadir *30 menit sebelum waktu pencukuran* (maksimal pukul *{$jamHadir} WIB*) untuk persiapan dan menghindari keterlambatan antrean.\n\n"
                 . "Terima kasih, sampai jumpa di Barber'Q!";
 
+            $waModalData = [
+                'kode' => $booking->kode_booking,
+                'nama' => $booking->pelanggan->nama,
+                'no_hp' => $booking->pelanggan->no_hp,
+                'jam_hadir' => $jamHadir,
+                'jam_cukur' => $jamMulai->format('H:i'),
+                'url' => "https://wa.me/{$waPelanggan}?text=" . urlencode($pesanWa),
+            ];
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => "Booking {$booking->kode_booking} berhasil dikonfirmasi.",
+                    'booking_id' => $booking->id,
+                    'status' => $booking->status,
+                    'wa_modal' => $waModalData,
+                ]);
+            }
+
             return back()
                 ->with('success', "Booking {$booking->kode_booking} berhasil dikonfirmasi.")
-                ->with('wa_modal', [
-                    'kode' => $booking->kode_booking,
-                    'nama' => $booking->pelanggan->nama,
-                    'no_hp' => $booking->pelanggan->no_hp,
-                    'jam_hadir' => $jamHadir,
-                    'jam_cukur' => $jamMulai->format('H:i'),
-                    'url' => "https://wa.me/{$waPelanggan}?text=" . urlencode($pesanWa),
-                ]);
+                ->with('wa_modal', $waModalData);
         }
 
         if ($statusBaru === 'Selesai') {
-            return back()->with('success', "Booking {$booking->kode_booking} telah selesai.");
+            $msg = "Booking {$booking->kode_booking} telah selesai.";
+            return $request->expectsJson()
+                ? response()->json(['success' => true, 'message' => $msg, 'booking_id' => $booking->id, 'status' => $booking->status])
+                : back()->with('success', $msg);
         }
 
-        return back()->with('success', "Booking {$booking->kode_booking} dibatalkan dan slot jam dibuka kembali.");
+        $msg = "Booking {$booking->kode_booking} dibatalkan dan slot jam dibuka kembali.";
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'message' => $msg, 'booking_id' => $booking->id, 'status' => $booking->status])
+            : back()->with('success', $msg);
     }
 
     public function rescheduleBooking(Request $request, $id)
@@ -241,7 +260,10 @@ class AdminController extends Controller
         $booking = Booking::with(['pelanggan', 'layananHarga', 'jadwalCapster.capster'])->findOrFail($id);
 
         if (!in_array($booking->status, ['Menunggu Konfirmasi', 'Terkonfirmasi'])) {
-            return back()->withErrors(['resc_error' => 'Hanya pesanan aktif yang dapat dipindahkan jadwalnya.']);
+            $errMsg = 'Hanya pesanan aktif yang dapat dipindahkan jadwalnya.';
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $errMsg], 422)
+                : back()->withErrors(['resc_error' => $errMsg]);
         }
 
         $durasi = (int) $booking->layananHarga->durasi;
@@ -249,11 +271,17 @@ class AdminController extends Controller
         $jamSelesai = $jamMulai + $durasi;
 
         if ($jamMulai < 9 || $jamSelesai > 21) {
-            return back()->withErrors(['resc_error' => 'Slot jam melebihi jam operasional (09:00–21:00).']);
+            $errMsg = 'Slot jam melebihi jam operasional (09:00–21:00).';
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $errMsg], 422)
+                : back()->withErrors(['resc_error' => $errMsg]);
         }
 
         if ($request->tanggal === date('Y-m-d') && $jamMulai <= (int) date('H')) {
-            return back()->withErrors(['resc_error' => 'Slot jam baru sudah terlewat untuk hari ini.']);
+            $errMsg = 'Slot jam baru sudah terlewat untuk hari ini.';
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $errMsg], 422)
+                : back()->withErrors(['resc_error' => $errMsg]);
         }
 
         try {
@@ -303,9 +331,14 @@ class AdminController extends Controller
                 $booking->save();
             });
 
-            return back()->with('success', "Jadwal booking {$booking->kode_booking} berhasil dipindahkan.");
+            $msg = "Jadwal booking {$booking->kode_booking} berhasil dipindahkan.";
+            return $request->expectsJson()
+                ? response()->json(['success' => true, 'message' => $msg, 'booking_id' => $booking->id])
+                : back()->with('success', $msg);
         } catch (\Exception $e) {
-            return back()->withErrors(['resc_error' => $e->getMessage()]);
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $e->getMessage()], 422)
+                : back()->withErrors(['resc_error' => $e->getMessage()]);
         }
     }
 
@@ -634,5 +667,4 @@ class AdminController extends Controller
 
         return back()->with('success', "Cuti {$namaCapster} pada tanggal {$tgl} dibatalkan. Capster kembali aktif.");
     }
-    
 }

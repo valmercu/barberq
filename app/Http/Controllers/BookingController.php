@@ -40,9 +40,14 @@ class BookingController extends Controller
      */
     public function reservasi()
     {
+        $hariIni = now()->toDateString();
+        $batasMaksimal = now()->addDays(14)->toDateString();
+
         $capsters = Capster::where('status', 'Aktif')
-            ->with(['jadwalCapsters' => function ($q) {
-                $q->where('tanggal', now()->toDateString())->where('is_deleted', false);
+            ->with(['jadwalCapsters' => function ($q) use ($hariIni, $batasMaksimal) {
+                $q->whereBetween('tanggal', [$hariIni, $batasMaksimal])
+                    ->where('is_deleted', false)
+                    ->where('is_aktif', false);
             }])
             ->get();
 

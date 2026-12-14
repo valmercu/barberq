@@ -52,14 +52,6 @@
             max-width: calc(100% / 7) !important;
             flex-basis: calc(100% / 7) !important;
         }
-        .flatpickr-calendar {
-            background: #fffdf9 !important;
-            border: 1px solid #e5dccb !important;
-            border-radius: 16px !important;
-            box-shadow: 0 14px 34px rgba(34, 26, 18, 0.14) !important;
-            padding: 10px !important;
-            font-family: inherit !important;
-        }
 
         .flatpickr-calendar::before,
         .flatpickr-calendar::after {
@@ -94,14 +86,6 @@
             color: #7c6f60 !important;
             font-weight: 700 !important;
             font-size: 12px !important;
-        }
-
-        .flatpickr-day {
-            border-radius: 10px !important;
-            color: #2b2118 !important;
-            font-weight: 600 !important;
-            height: 36px !important;
-            line-height: 36px !important;
         }
 
         .flatpickr-day:hover:not(.flatpickr-disabled) {
@@ -211,14 +195,19 @@
                         <section class="bq-panel">
                             <div class="bq-panel__head">
                                 <h2>2. Pilih capster</h2>
-                                <p>Kapster yang libur tidak dapat dipilih</p>
+                                <p>Status ketersediaan menyesuaikan tanggal dipilih</p>
                             </div>
 
                             <div class="bq-capster-grid" id="pilihan-capster">
                                 @foreach ($capsters as $index => $c)
                                     @php
-                                        $libur = $c->jadwalCapsters->first();
-                                        $sedangLibur = $libur && !$libur->is_aktif;
+                                        $tanggalLiburList = $c->jadwalCapsters
+                                            ->where('is_aktif', false)
+                                            ->pluck('tanggal')
+                                            ->map(fn($t) => \Carbon\Carbon::parse($t)->format('Y-m-d'))
+                                            ->values()
+                                            ->all();
+                                        $sedangLibur = in_array(old('tanggal', $tanggalHariIni), $tanggalLiburList);
                                         $fotoUrl = $c->foto && file_exists(public_path($c->foto))
                                             ? asset($c->foto)
                                             : asset('images/barberq/' . $foto[$index % count($foto)]);
@@ -226,8 +215,10 @@
 
                                     <button type="button"
                                         class="bq-capster-choice {{ $sedangLibur ? 'is-off' : '' }}"
-                                        data-capster="{{ $c->id }}" data-nama="{{ $c->nama }}"
+                                        data-capster="{{ $c->id }}"
+                                        data-nama="{{ $c->nama }}"
                                         data-libur="{{ $sedangLibur ? '1' : '0' }}"
+                                        data-libur-dates='@json($tanggalLiburList)'
                                         @disabled($sedangLibur)>
                                         <span class="bq-capster-choice__avatar">
                                             <img src="{{ $fotoUrl }}"
@@ -237,7 +228,7 @@
                                         </span>
                                         <span class="bq-capster-choice__name">{{ $c->nama }}</span>
                                         <span class="bq-capster-choice__status">
-                                            {{ $sedangLibur ? 'Libur hari ini' : 'Aktif' }}
+                                            {{ $sedangLibur ? (old('tanggal', $tanggalHariIni) === $tanggalHariIni ? 'Libur hari ini' : 'Libur tanggal ini') : 'Aktif' }}
                                         </span>
                                     </button>
                                 @endforeach
@@ -527,6 +518,41 @@
                 }
             }
 
+            function perbaruiStatusCapsterByTanggal(tanggalStr) {
+                var hariIni = tanggalInput.dataset.min;
+                document.querySelectorAll('[data-capster]').forEach(function (btn) {
+                    var liburDates = [];
+                    try {
+                        liburDates = JSON.parse(btn.getAttribute('data-libur-dates') || '[]');
+                    } catch (e) {
+                        liburDates = [];
+                    }
+
+                    var isLibur = !!tanggalStr && liburDates.indexOf(tanggalStr) !== -1;
+                    btn.setAttribute('data-libur', isLibur ? '1' : '0');
+                    btn.disabled = isLibur;
+                    btn.classList.toggle('is-off', isLibur);
+
+                    var statusEl = btn.querySelector('.bq-capster-choice__status');
+                    if (statusEl) {
+                        if (isLibur) {
+                            statusEl.textContent = (tanggalStr === hariIni) ? 'Libur hari ini' : 'Libur tanggal ini';
+                        } else {
+                            statusEl.textContent = 'Aktif';
+                        }
+                    }
+
+                    if (isLibur && state.capster === btn.getAttribute('data-capster')) {
+                        btn.classList.remove('is-selected');
+                        state.capster = '';
+                        state.capsterNama = '';
+                        capsterInput.value = '';
+                        state.slot = '';
+                        slotInput.value = '';
+                    }
+                });
+            }
+
             function pilihLayanan(id) {
                 var btn = document.querySelector('[data-layanan="' + id + '"]');
                 if (!btn) {
@@ -701,6 +727,7 @@
                     state.tanggal = dateStr;
                     state.slot = '';
                     slotInput.value = '';
+                    perbaruiStatusCapsterByTanggal(dateStr);
                     updateSummary();
                     muatSlot(false);
                 }
@@ -772,6 +799,8 @@
 
             // ---- Pulihkan nilai old() setelah validasi gagal ----
             var oldSlot = slotInput.value || '';
+
+            perbaruiStatusCapsterByTanggal(state.tanggal);
 
             if (state.layanan) {
                 pilihLayanan(state.layanan);
