@@ -568,22 +568,32 @@ class AdminController extends Controller
 
     public function storeJadwal(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'capster_id' => 'required|exists:capsters,id',
+            'jenis_cuti' => 'required|in:Libur Mingguan,Cuti Tahunan,Sakit,Libur',
             'tanggal_mulai' => 'required|date|after_or_equal:today',
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
-            'jenis_cuti' => 'required|in:Cuti Tahunan,Sakit,Libur',
-            'keterangan' => 'nullable|string|max:150',
+            'keterangan' => 'nullable|string|max:255',
         ]);
 
-        $capster = Capster::findOrFail($request->capster_id);
-        $periode = CarbonPeriod::create($request->tanggal_mulai, $request->tanggal_selesai);
+        if ($validated['jenis_cuti'] === 'Libur Mingguan') {
+            $minLiburMingguan = now()->addDays(15)->toDateString();
+            if ($validated['tanggal_mulai'] !== $validated['tanggal_selesai'] || $validated['tanggal_mulai'] < $minLiburMingguan) {
+                $tglMinFmt = Carbon::parse($minLiburMingguan)->format('d-m-Y');
+                return back()->withErrors([
+                    'cuti_error' => "Libur Mingguan hanya dipilih 1 hari dan baru bisa diajukan mulai tanggal {$tglMinFmt} ke depan (di luar jendela 14 hari booking pelanggan).",
+                ]);
+            }
+        }
+
+        $capster = Capster::findOrFail($validated['capster_id']);
+        $periode = CarbonPeriod::create($validated['tanggal_mulai'], $validated['tanggal_selesai']);
         $daftarTanggal = [];
         foreach ($periode as $tgl) {
             $daftarTanggal[] = $tgl->format('Y-m-d');
         }
 
-        // Validasi: Tolak pengajuan cuti jika masih ada pesanan aktif pada rentang tanggal tersebut
+        // Validasi: Tolak pengajuan cuti/libur jika masih ada pesanan aktif pada rentang tanggal tersebut
         $bookingBentrok = Booking::with(['pelanggan', 'jadwalCapster'])
             ->whereIn('status', ['Menunggu Konfirmasi', 'Terkonfirmasi'])
             ->whereHas('jadwalCapster', function ($q) use ($capster, $daftarTanggal) {
@@ -600,12 +610,12 @@ class AdminController extends Controller
             })->implode(', ');
 
             return back()->withErrors([
-                'cuti_error' => "Pengajuan cuti {$capster->nama} ditolak karena masih ada pesanan aktif pada tanggal tersebut: {$daftarKode}. Silakan Pindah Jadwal (Reschedule) atau batalkan pesanan terlebih dahulu.",
+                'cuti_error' => "Pengajuan {$validated['jenis_cuti']} {$capster->nama} ditolak karena masih ada pesanan aktif: {$daftarKode}. Silakan Pindah Jadwal (Reschedule) atau batalkan pesanan terlebih dahulu.",
             ]);
         }
 
-        // Validasi kuota Cuti Tahunan maksimal 12 hari per tahun kalender
-        if ($request->jenis_cuti === 'Cuti Tahunan') {
+        // Validasi kuota Cuti Tahunan maksimal 12 hari per tahun kalender (Libur Mingguan tanpa batas kuota)
+        if ($validated['jenis_cuti'] === 'Cuti Tahunan') {
             $tanggalPerTahun = [];
             foreach ($daftarTanggal as $tglStr) {
                 $thn = substr($tglStr, 0, 4);
@@ -630,9 +640,10 @@ class AdminController extends Controller
             }
         }
 
-        $ketGabung = $request->keterangan
-            ? "{$request->jenis_cuti} - {$request->keterangan}"
-            : $request->jenis_cuti;
+        $ketTrim = trim((string) ($validated['keterangan'] ?? ''));
+        $ketGabung = $ketTrim !== ''
+            ? "{$validated['jenis_cuti']} - {$ketTrim}"
+            : $validated['jenis_cuti'];
 
         foreach ($daftarTanggal as $tglStr) {
             JadwalCapster::updateOrCreate(
@@ -648,11 +659,13 @@ class AdminController extends Controller
             );
         }
 
-        $rentangLabel = $request->tanggal_mulai === $request->tanggal_selesai
-            ? $request->tanggal_mulai
-            : "{$request->tanggal_mulai} s/d {$request->tanggal_selesai}";
+        $tglAwalFmt = Carbon::parse($validated['tanggal_mulai'])->format('d-m-Y');
+        $tglAkhirFmt = Carbon::parse($validated['tanggal_selesai'])->format('d-m-Y');
+        $rentangLabel = $validated['tanggal_mulai'] === $validated['tanggal_selesai']
+            ? $tglAwalFmt
+            : "{$tglAwalFmt} s/d {$tglAkhirFmt}";
 
-        return back()->with('success', "Jadwal cuti/libur {$capster->nama} pada {$rentangLabel} berhasil disimpan.");
+        return back()->with('success', "Jadwal {$validated['jenis_cuti']} {$capster->nama} pada {$rentangLabel} berhasil disimpan.");
     }
 
     public function destroyJadwal(Request $request, $id)

@@ -11,7 +11,9 @@
             position: relative;
         }
 
-        .bq-date-field input {
+        .bq-date-field input.form-control,
+        .bq-date-field input.flatpickr-input,
+        .bq-date-field input.bq-date-display {
             background: transparent !important;
             border: 0 !important;
             font-weight: 600;
@@ -20,37 +22,19 @@
             width: 100%;
             outline: none;
             box-shadow: none !important;
+            padding-left: 0 !important;
         }
 
-        /* Desain Popup Kalender Tema Barber'Q */
+        /* Desain Popup Kalender Tema Barber'Q (Seragam dengan Admin) */
         .flatpickr-calendar {
-            background: #fffdf9 !important;
-            border: 1px solid #e5dccb !important;
-            border-radius: 16px !important;
-            box-shadow: 0 14px 34px rgba(34, 26, 18, 0.14) !important;
-            padding: 12px !important;
-            width: 332px !important;
+            background: #fdfbf7 !important;
+            border: 1px solid #eadfce !important;
+            border-radius: 20px !important;
+            box-shadow: 0 14px 34px rgba(43, 33, 24, 0.14) !important;
+            padding: 14px !important;
+            width: 312px !important;
             box-sizing: border-box !important;
             font-family: inherit !important;
-        }
-
-        .flatpickr-rContainer,
-        .flatpickr-days,
-        .dayContainer,
-        .flatpickr-weekdays {
-            width: 100% !important;
-            min-width: 100% !important;
-            max-width: 100% !important;
-        }
-
-        .flatpickr-day {
-            border-radius: 10px !important;
-            color: #2b2118 !important;
-            font-weight: 600 !important;
-            height: 36px !important;
-            line-height: 36px !important;
-            max-width: calc(100% / 7) !important;
-            flex-basis: calc(100% / 7) !important;
         }
 
         .flatpickr-calendar::before,
@@ -58,58 +42,235 @@
             display: none !important;
         }
 
+        /* Header Bulan & Panah Kiri-Kanan Presisi Tengah */
         .flatpickr-months {
-            background: #f4ead8;
-            border-radius: 10px;
-            padding: 4px 0;
-            margin-bottom: 8px;
+            position: relative !important;
+            z-index: 20 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: #efe5d4 !important;
+            border-radius: 14px !important;
+            height: 44px !important;
+            padding: 0 38px !important;
+            margin-bottom: 10px !important;
+        }
+
+        .flatpickr-months .flatpickr-month {
+            background: transparent !important;
+            color: #2b2118 !important;
+            height: 44px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            overflow: visible !important;
         }
 
         .flatpickr-current-month {
-            font-size: 14px !important;
+            position: static !important;
+            width: auto !important;
+            height: auto !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 4px !important;
+            font-size: 1rem !important;
             font-weight: 700 !important;
             color: #2b2118 !important;
         }
 
-        .flatpickr-months .flatpickr-prev-month,
-        .flatpickr-months .flatpickr-next-month {
-            fill: #2b2118 !important;
-            padding: 6px 10px !important;
+        .flatpickr-current-month .flatpickr-monthDropdown-months {
+            display: none !important;
         }
 
-        .flatpickr-months .flatpickr-prev-month:hover svg,
-        .flatpickr-months .flatpickr-next-month:hover svg {
-            fill: #1f6f43 !important;
+        .bq-fp-month-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #2b2118;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .bq-fp-month-btn:hover {
+            background: rgba(43, 33, 24, 0.08);
+        }
+
+        /* Menu Bulan Portal di Body (Anti-Tertimpa & Anti-Terblokir) */
+        .bq-fp-month-portal {
+            position: fixed;
+            width: 156px;
+            max-height: 230px;
+            overflow-y: auto;
+            background: #fdfbf7;
+            border: 1.5px solid #e2d5c1;
+            border-radius: 14px;
+            box-shadow: 0 14px 32px rgba(43, 33, 24, 0.2);
+            padding: 6px;
+            z-index: 99999;
+            display: none;
+        }
+
+        .bq-fp-month-portal.is-open {
+            display: block;
+        }
+
+        .bq-fp-month-portal::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .bq-fp-month-portal::-webkit-scrollbar-thumb {
+            background: #d5c7b2;
+            border-radius: 99px;
+        }
+
+        .bq-fp-month-item {
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #2b2118;
+            text-align: left;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .bq-fp-month-item:hover {
+            background: #efe5d4;
+            color: #2b2118;
+        }
+
+        .bq-fp-month-item.is-active {
+            background: #246c3f;
+            color: #ffffff;
+        }
+
+        .flatpickr-current-month .numInputWrapper {
+            width: 52px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+
+        .flatpickr-current-month input.cur-year {
+            font-weight: 600 !important;
+            font-size: 0.96rem !important;
+            color: #7c6f60 !important;
+            padding: 0 2px !important;
+            height: 28px !important;
+            pointer-events: none;
+        }
+
+        .flatpickr-current-month .numInputWrapper span {
+            display: none !important;
+        }
+
+        /* Panah Kiri & Kanan Sejajar Persis di Tengah Vertikal */
+        .flatpickr-months .flatpickr-prev-month,
+        .flatpickr-months .flatpickr-next-month {
+            position: absolute !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 30px !important;
+            height: 30px !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-radius: 9px !important;
+            fill: #3f3326 !important;
+            color: #3f3326 !important;
+            transition: background-color 0.15s, fill 0.15s;
+        }
+
+        .flatpickr-months .flatpickr-prev-month {
+            left: 8px !important;
+        }
+
+        .flatpickr-months .flatpickr-next-month {
+            right: 8px !important;
+        }
+
+        .flatpickr-months .flatpickr-prev-month:hover,
+        .flatpickr-months .flatpickr-next-month:hover {
+            background: rgba(43, 33, 24, 0.08) !important;
+            fill: #246c3f !important;
+        }
+
+        .flatpickr-months .flatpickr-prev-month svg,
+        .flatpickr-months .flatpickr-next-month svg {
+            width: 12px !important;
+            height: 12px !important;
+        }
+
+        .flatpickr-innerContainer {
+            position: relative !important;
+            z-index: 1 !important;
+        }
+
+        .flatpickr-weekdays {
+            background: transparent !important;
+            margin-bottom: 4px !important;
         }
 
         span.flatpickr-weekday {
-            color: #7c6f60 !important;
+            background: transparent !important;
+            color: #6f6253 !important;
             font-weight: 700 !important;
-            font-size: 12px !important;
+            font-size: 0.78rem !important;
+        }
+
+        .flatpickr-days,
+        .dayContainer {
+            width: 282px !important;
+            min-width: 282px !important;
+            max-width: 282px !important;
+        }
+
+        .flatpickr-day {
+            color: #2b2118 !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+            height: 38px !important;
+            line-height: 38px !important;
+            max-width: 38px !important;
+            margin: 1px !important;
+            border: none !important;
         }
 
         .flatpickr-day:hover:not(.flatpickr-disabled) {
-            background: #efe3ce !important;
-            border-color: #efe3ce !important;
+            background: #efe5d4 !important;
+            color: #2b2118 !important;
         }
 
         .flatpickr-day.today:not(.selected) {
-            border: 1.5px solid #1f6f43 !important;
-            color: #1f6f43 !important;
+            border: 1.5px solid #246c3f !important;
+            color: #246c3f !important;
         }
 
         .flatpickr-day.selected,
         .flatpickr-day.selected:hover {
-            background: #1f6f43 !important;
-            border-color: #1f6f43 !important;
+            background: #246c3f !important;
+            border-color: #246c3f !important;
             color: #ffffff !important;
-            box-shadow: 0 4px 10px rgba(31, 111, 67, 0.28);
+            font-weight: 700 !important;
+            border-radius: 10px !important;
+            box-shadow: 0 4px 10px rgba(36, 108, 63, 0.28) !important;
         }
 
         .flatpickr-day.flatpickr-disabled,
+        .flatpickr-day.flatpickr-disabled:hover,
         .flatpickr-day.prevMonthDay,
         .flatpickr-day.nextMonthDay {
-            color: #c2b8aa !important;
+            color: #c2b8a9 !important;
+            background: transparent !important;
         }
     </style>
 
@@ -454,6 +615,11 @@
                 year: 'numeric'
             });
 
+            var bulanPanjang = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+
             function formatTanggal(value) {
                 if (!value) {
                     return '—';
@@ -702,6 +868,88 @@
                 }
             }
 
+            // Custom dropdown bulan portal seragam dengan admin
+            var monthPortalEl = null;
+
+            function tutupPortalBulan() {
+                if (monthPortalEl) {
+                    monthPortalEl.classList.remove('is-open');
+                }
+            }
+
+            function pasangCustomDropdownBulan(fp) {
+                var currentMonthEl = fp.calendarContainer.querySelector('.flatpickr-current-month');
+                if (!currentMonthEl || currentMonthEl.querySelector('.bq-fp-month-btn')) {
+                    return;
+                }
+
+                if (!monthPortalEl) {
+                    monthPortalEl = document.createElement('div');
+                    monthPortalEl.className = 'bq-fp-month-portal';
+                    document.body.appendChild(monthPortalEl);
+
+                    monthPortalEl.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+                    monthPortalEl.addEventListener('click', function (e) { e.stopPropagation(); });
+                }
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'bq-fp-month-btn';
+                btn.innerHTML =
+                    '<span class="bq-fp-month-text">' + bulanPanjang[fp.currentMonth] + '</span>' +
+                    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+                    'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+                    '<polyline points="6 9 12 15 18 9"></polyline></svg>';
+
+                function renderBulan() {
+                    btn.querySelector('.bq-fp-month-text').textContent = bulanPanjang[fp.currentMonth];
+                    monthPortalEl.innerHTML = '';
+                    bulanPanjang.forEach(function (namaBln, idx) {
+                        var item = document.createElement('div');
+                        item.className = 'bq-fp-month-item' + (idx === fp.currentMonth ? ' is-active' : '');
+                        item.textContent = namaBln;
+
+                        item.addEventListener('mousedown', function (e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            fp.changeMonth(idx, false);
+                            tutupPortalBulan();
+                            renderBulan();
+                        });
+
+                        monthPortalEl.appendChild(item);
+                    });
+                }
+
+                btn.addEventListener('mousedown', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var willOpen = !monthPortalEl.classList.contains('is-open');
+                    tutupPortalBulan();
+
+                    if (willOpen) {
+                        renderBulan();
+                        var rect = btn.getBoundingClientRect();
+                        monthPortalEl.style.left = Math.max(12, rect.left - 16) + 'px';
+                        monthPortalEl.style.top = (rect.bottom + 6) + 'px';
+                        monthPortalEl.classList.add('is-open');
+                    }
+                });
+
+                fp._syncCustomMonth = renderBulan;
+                currentMonthEl.insertBefore(btn, currentMonthEl.firstChild);
+                renderBulan();
+            }
+
+            document.addEventListener('mousedown', tutupPortalBulan);
+            window.addEventListener('scroll', tutupPortalBulan, true);
+            window.addEventListener('resize', tutupPortalBulan);
+
             document.querySelectorAll('[data-layanan]').forEach(function (el) {
                 el.addEventListener('click', function () {
                     pilihLayanan(el.getAttribute('data-layanan'));
@@ -723,6 +971,20 @@
                 maxDate: tanggalInput.dataset.max,
                 defaultDate: tanggalInput.value,
                 disableMobile: true,
+                onReady: function (selectedDates, dateStr, instance) {
+                    if (instance.altInput) {
+                        instance.altInput.classList.add('bq-date-display');
+                    }
+                    pasangCustomDropdownBulan(instance);
+                },
+                onMonthChange: function (selectedDates, dateStr, instance) {
+                    if (instance._syncCustomMonth) {
+                        instance._syncCustomMonth();
+                    }
+                },
+                onClose: function () {
+                    tutupPortalBulan();
+                },
                 onChange: function (selectedDates, dateStr) {
                     state.tanggal = dateStr;
                     state.slot = '';

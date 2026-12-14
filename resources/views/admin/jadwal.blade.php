@@ -7,8 +7,11 @@
 @section('content')
     @include('admin.partials.alerts')
 
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
     <style>
-        /* Kecilkan kolom kiri ~1cm (38px) & rapikan jarak tabel agar tidak scroll horizontal */
+        /* Kecilkan kolom kiri ~1cm & rapikan jarak tabel agar tidak scroll horizontal */
         @media (min-width: 992px) {
             .bq-split.bq-split--cuti {
                 grid-template-columns: minmax(310px, 345px) minmax(0, 1fr) !important;
@@ -35,10 +38,300 @@
         .bq-cutitable__cancel {
             white-space: nowrap;
         }
+
+        /* Input Tanggal Tema Barber'Q */
+        .bq-date-picker-wrap {
+            position: relative;
+        }
+
+        .bq-date-picker-wrap input[readonly] {
+            background-color: #fbf8f1 !important;
+            border: 1.5px solid #dfd3be !important;
+            border-radius: 12px !important;
+            color: #2b2118 !important;
+            font-weight: 600;
+            cursor: pointer;
+            padding-left: 38px;
+            padding-right: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .bq-date-picker-wrap input[readonly]:focus {
+            border-color: #246c3f !important;
+            box-shadow: 0 0 0 3px rgba(36, 108, 63, 0.14) !important;
+        }
+
+        .bq-date-picker-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #3f3326;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Popup Kalender Flatpickr Gaya Barber'Q */
+        .flatpickr-calendar {
+            background: #fdfbf7 !important;
+            border: 1px solid #eadfce !important;
+            border-radius: 20px !important;
+            box-shadow: 0 14px 34px rgba(43, 33, 24, 0.14) !important;
+            padding: 14px !important;
+            width: 312px !important;
+            font-family: inherit !important;
+        }
+
+        .flatpickr-calendar::before,
+        .flatpickr-calendar::after {
+            display: none !important;
+        }
+
+        /* Header Bulan & Panah Kiri-Kanan Presisi Tengah */
+        .flatpickr-months {
+            position: relative !important;
+            z-index: 20 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: #efe5d4 !important;
+            border-radius: 14px !important;
+            height: 44px !important;
+            padding: 0 38px !important;
+            margin-bottom: 10px !important;
+        }
+
+        .flatpickr-months .flatpickr-month {
+            background: transparent !important;
+            color: #2b2118 !important;
+            height: 44px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            overflow: visible !important;
+        }
+
+        .flatpickr-current-month {
+            position: static !important;
+            width: auto !important;
+            height: auto !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 4px !important;
+            font-size: 1rem !important;
+            font-weight: 700 !important;
+            color: #2b2118 !important;
+        }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months {
+            display: none !important;
+        }
+
+        .bq-fp-month-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #2b2118;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .bq-fp-month-btn:hover {
+            background: rgba(43, 33, 24, 0.08);
+        }
+
+        /* Menu Bulan Portal di Body (Anti-Tertimpa & Anti-Terblokir) */
+        .bq-fp-month-portal {
+            position: fixed;
+            width: 156px;
+            max-height: 230px;
+            overflow-y: auto;
+            background: #fdfbf7;
+            border: 1.5px solid #e2d5c1;
+            border-radius: 14px;
+            box-shadow: 0 14px 32px rgba(43, 33, 24, 0.2);
+            padding: 6px;
+            z-index: 99999;
+            display: none;
+        }
+
+        .bq-fp-month-portal.is-open {
+            display: block;
+        }
+
+        .bq-fp-month-portal::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .bq-fp-month-portal::-webkit-scrollbar-thumb {
+            background: #d5c7b2;
+            border-radius: 99px;
+        }
+
+        .bq-fp-month-item {
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #2b2118;
+            text-align: left;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .bq-fp-month-item:hover {
+            background: #efe5d4;
+            color: #2b2118;
+        }
+
+        .bq-fp-month-item.is-active {
+            background: #246c3f;
+            color: #ffffff;
+        }
+
+        .flatpickr-current-month .numInputWrapper {
+            width: 52px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+
+        .flatpickr-current-month input.cur-year {
+            font-weight: 600 !important;
+            font-size: 0.96rem !important;
+            color: #7c6f60 !important;
+            padding: 0 2px !important;
+            height: 28px !important;
+            pointer-events: none;
+        }
+
+        .flatpickr-current-month .numInputWrapper span {
+            display: none !important;
+        }
+
+        /* Panah Kiri & Kanan Sejajar Persis di Tengah Vertikal */
+        .flatpickr-months .flatpickr-prev-month,
+        .flatpickr-months .flatpickr-next-month {
+            position: absolute !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 30px !important;
+            height: 30px !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-radius: 9px !important;
+            fill: #3f3326 !important;
+            color: #3f3326 !important;
+            transition: background-color 0.15s, fill 0.15s;
+        }
+
+        .flatpickr-months .flatpickr-prev-month {
+            left: 8px !important;
+        }
+
+        .flatpickr-months .flatpickr-next-month {
+            right: 8px !important;
+        }
+
+        .flatpickr-months .flatpickr-prev-month:hover,
+        .flatpickr-months .flatpickr-next-month:hover {
+            background: rgba(43, 33, 24, 0.08) !important;
+            fill: #246c3f !important;
+        }
+
+        .flatpickr-months .flatpickr-prev-month svg,
+        .flatpickr-months .flatpickr-next-month svg {
+            width: 12px !important;
+            height: 12px !important;
+        }
+
+        .flatpickr-innerContainer {
+            position: relative !important;
+            z-index: 1 !important;
+        }
+
+        .flatpickr-weekdays {
+            background: transparent !important;
+            margin-bottom: 4px !important;
+        }
+
+        span.flatpickr-weekday {
+            background: transparent !important;
+            color: #6f6253 !important;
+            font-weight: 700 !important;
+            font-size: 0.78rem !important;
+        }
+
+        .flatpickr-days,
+        .dayContainer {
+            width: 282px !important;
+            min-width: 282px !important;
+            max-width: 282px !important;
+        }
+
+        .flatpickr-day {
+            color: #2b2118 !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+            height: 38px !important;
+            line-height: 38px !important;
+            max-width: 38px !important;
+            margin: 1px !important;
+            border: none !important;
+        }
+
+        .flatpickr-day:hover {
+            background: #efe5d4 !important;
+            color: #2b2118 !important;
+        }
+
+        .flatpickr-day.today {
+            border: 1.5px solid #246c3f !important;
+        }
+
+        .flatpickr-day.flatpickr-disabled,
+        .flatpickr-day.flatpickr-disabled:hover,
+        .flatpickr-day.prevMonthDay,
+        .flatpickr-day.nextMonthDay {
+            color: #c2b8a9 !important;
+            background: transparent !important;
+        }
+
+        /* Tanggal terpilih & ujung blok range (Hijau Tua Barber'Q) */
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange,
+        .flatpickr-day.selected:hover,
+        .flatpickr-day.startRange:hover,
+        .flatpickr-day.endRange:hover {
+            background: #246c3f !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            border-radius: 10px !important;
+            box-shadow: 0 4px 10px rgba(36, 108, 63, 0.28) !important;
+        }
+
+        /* Blok tanggal di tengah rentang (Hijau Lembut) */
+        .flatpickr-day.inRange {
+            background: #e1f1e7 !important;
+            color: #1f5c35 !important;
+            border-radius: 8px !important;
+            box-shadow: -3px 0 0 #e1f1e7, 3px 0 0 #e1f1e7 !important;
+        }
     </style>
 
     @php
-        // Kelompokkan jadwal cuti/libur yang tanggalnya berurutan untuk capster & keterangan yang sama
         $groupedJadwals = [];
         foreach ($jadwals->sortBy(['capster_id', 'tanggal']) as $j) {
             $tglCarbon = \Carbon\Carbon::parse($j->tanggal)->startOfDay();
@@ -77,8 +370,9 @@
                 <span class="bq-cutiform__quota">Kuota Cuti Tahunan: Maks. 12 Hari / Tahun</span>
             </div>
             <div class="bq-cutiform__body">
-                <form method="POST" action="{{ route('admin.jadwal.store') }}" class="bq-cutiform__form">
+                <form method="POST" action="{{ route('admin.jadwal.store') }}" class="bq-cutiform__form" id="form-cuti-capster">
                     @csrf
+                    <!-- 1. CAPSTER -->
                     <div class="bq-cutiform__field">
                         <label class="form-label" for="cuti-capster">Capster</label>
                         <select name="capster_id" id="cuti-capster" class="form-select" required>
@@ -89,32 +383,48 @@
                         </select>
                     </div>
 
-                    <div class="bq-cutiform__dates">
-                        <div class="bq-cutiform__field">
-                            <label class="form-label" for="cuti-mulai">Dari Tanggal</label>
-                            <input type="date" name="tanggal_mulai" id="cuti-mulai" class="form-control"
-                                min="{{ date('Y-m-d') }}" required>
-                        </div>
-                        <div class="bq-cutiform__field">
-                            <label class="form-label" for="cuti-selesai">Sampai Tanggal</label>
-                            <input type="date" name="tanggal_selesai" id="cuti-selesai" class="form-control"
-                                min="{{ date('Y-m-d') }}" required>
-                        </div>
-                    </div>
-
+                    <!-- 2. JENIS CUTI / LIBUR -->
                     <div class="bq-cutiform__field">
-                        <label class="form-label" for="cuti-jenis">Jenis Cuti</label>
+                        <label class="form-label" for="cuti-jenis">Jenis Cuti / Libur</label>
                         <select name="jenis_cuti" id="cuti-jenis" class="form-select" required>
-                            <option value="Cuti Tahunan">Cuti Tahunan</option>
+                            <option value="Libur Mingguan">Libur Mingguan (1 Hari · Mulai H+15)</option>
+                            <option value="Cuti Tahunan">Cuti Tahunan (Kuota 12 Hari/Tahun)</option>
                             <option value="Sakit">Sakit</option>
                             <option value="Libur">Libur</option>
                         </select>
                     </div>
 
+                    <!-- 3. PILIH TANGGAL -->
+                    <div class="bq-cutiform__field">
+                        <label class="form-label" for="cuti-tanggal-picker" id="label-cuti-tanggal">
+                            Tanggal Libur Mingguan
+                        </label>
+                        <div class="bq-date-picker-wrap">
+                            <span class="bq-date-picker-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                            </span>
+                            <input type="text" id="cuti-tanggal-picker" class="form-control"
+                                placeholder="Pilih tanggal..." readonly required>
+                        </div>
+                        <small class="text-muted d-block mt-1" id="hint-cuti-tanggal">
+                            Libur mingguan dipilih 1 hari mulai {{ date('d M Y', strtotime('+15 days')) }} ke depan.
+                        </small>
+
+                        <input type="hidden" name="tanggal_mulai" id="cuti-mulai" required>
+                        <input type="hidden" name="tanggal_selesai" id="cuti-selesai" required>
+                    </div>
+
+                    <!-- 4. KETERANGAN -->
                     <div class="bq-cutiform__field">
                         <label class="form-label" for="cuti-keterangan">Keterangan</label>
                         <input type="text" name="keterangan" id="cuti-keterangan" class="form-control"
-                            placeholder="Opsional (misal: Mudik)">
+                            placeholder="Opsional (misal: Libur rutin / Mudik)">
                     </div>
 
                     <button type="submit" class="btn bq-cutiform__submit">Set Cuti / Libur</button>
@@ -161,7 +471,7 @@
                                 <td class="text-nowrap">
                                     <div class="d-flex align-items-center gap-2">
                                         <span
-                                            class="bq-avatar">{{ \Illuminate\Support\Str::of($j->capster->nama ?? ($g['capster']->nama ?? ''))->explode(' ')->map(fn($w) => mb_substr($w, 0, 1))->take(2)->implode('') }}</span>
+                                            class="bq-avatar">{{ \Illuminate\Support\Str::of($g['capster']->nama ?? '')->explode(' ')->map(fn($w) => mb_substr($w, 0, 1))->take(2)->implode('') }}</span>
                                         <span class="bq-cutitable__name">{{ $g['capster']->nama }}</span>
                                     </div>
                                 </td>
@@ -199,15 +509,226 @@
 @endsection
 
 @push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
     <script>
-        // Sinkronisasi rentang tanggal cuti
-        const cutiMulai = document.getElementById('cuti-mulai');
-        const cutiSelesai = document.getElementById('cuti-selesai');
-        if (cutiMulai && cutiSelesai) {
-            cutiMulai.addEventListener('change', () => {
-                cutiSelesai.min = cutiMulai.value;
-                if (!cutiSelesai.value || cutiSelesai.value < cutiMulai.value) {
-                    cutiSelesai.value = cutiMulai.value;
+        const jenisSelect = document.getElementById('cuti-jenis');
+        const pickerInput = document.getElementById('cuti-tanggal-picker');
+        const mulaiInput = document.getElementById('cuti-mulai');
+        const selesaiInput = document.getElementById('cuti-selesai');
+        const labelTanggal = document.getElementById('label-cuti-tanggal');
+        const hintTanggal = document.getElementById('hint-cuti-tanggal');
+        const formCuti = document.getElementById('form-cuti-capster');
+
+        const todayStr = "{{ date('Y-m-d') }}";
+        const minMingguanStr = "{{ date('Y-m-d', strtotime('+15 days')) }}";
+
+        const hariIndo = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const bulanPendek = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const bulanPanjang = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        let fpInstance = null;
+        let monthPortalEl = null;
+
+        function tutupPortalBulan() {
+            if (monthPortalEl) {
+                monthPortalEl.classList.remove('is-open');
+            }
+        }
+
+        function formatYMD(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatTeksCantik(dateObj, pakaiHari = true) {
+            const hari = hariIndo[dateObj.getDay()];
+            const tgl = dateObj.getDate();
+            const bln = bulanPendek[dateObj.getMonth()];
+            const thn = dateObj.getFullYear();
+            return pakaiHari ? `${hari}, ${tgl} ${bln} ${thn}` : `${tgl} ${bln} ${thn}`;
+        }
+
+        function pasangCustomDropdownBulan(fp) {
+            const currentMonthEl = fp.calendarContainer.querySelector('.flatpickr-current-month');
+            if (!currentMonthEl || currentMonthEl.querySelector('.bq-fp-month-btn')) return;
+
+            if (!monthPortalEl) {
+                monthPortalEl = document.createElement('div');
+                monthPortalEl.className = 'bq-fp-month-portal';
+                document.body.appendChild(monthPortalEl);
+
+                // Cegah Flatpickr menganggap klik menu bulan sebagai klik di luar kalender
+                monthPortalEl.addEventListener('mousedown', (e) => e.stopPropagation());
+                monthPortalEl.addEventListener('click', (e) => e.stopPropagation());
+            }
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'bq-fp-month-btn';
+            btn.innerHTML = `
+                <span class="bq-fp-month-text">${bulanPanjang[fp.currentMonth]}</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            `;
+
+            function renderBulan() {
+                btn.querySelector('.bq-fp-month-text').textContent = bulanPanjang[fp.currentMonth];
+                monthPortalEl.innerHTML = '';
+                bulanPanjang.forEach((namaBln, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'bq-fp-month-item' + (idx === fp.currentMonth ? ' is-active' : '');
+                    item.textContent = namaBln;
+
+                    item.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        fp.changeMonth(idx, false);
+                        tutupPortalBulan();
+                        renderBulan();
+                    });
+
+                    monthPortalEl.appendChild(item);
+                });
+            }
+
+            btn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const willOpen = !monthPortalEl.classList.contains('is-open');
+                tutupPortalBulan();
+
+                if (willOpen) {
+                    renderBulan();
+                    const rect = btn.getBoundingClientRect();
+                    monthPortalEl.style.left = Math.max(12, rect.left - 16) + 'px';
+                    monthPortalEl.style.top = (rect.bottom + 6) + 'px';
+                    monthPortalEl.classList.add('is-open');
+                }
+            });
+
+            fp._syncCustomMonth = renderBulan;
+            currentMonthEl.insertBefore(btn, currentMonthEl.firstChild);
+            renderBulan();
+        }
+
+        document.addEventListener('mousedown', tutupPortalBulan);
+        window.addEventListener('scroll', tutupPortalBulan, true);
+        window.addEventListener('resize', tutupPortalBulan);
+
+        function initKalenderCuti() {
+            tutupPortalBulan();
+            if (fpInstance) {
+                fpInstance.destroy();
+            }
+
+            mulaiInput.value = '';
+            selesaiInput.value = '';
+            pickerInput.value = '';
+
+            const isLiburMingguan = jenisSelect.value === 'Libur Mingguan';
+            const minMingguanDate = new Date(minMingguanStr + 'T00:00:00');
+            const minMingguanLabel = formatTeksCantik(minMingguanDate, true);
+
+            const baseOptions = {
+                locale: 'id',
+                dateFormat: 'Y-m-d',
+                disableMobile: true,
+                onReady: function (selectedDates, dateStr, instance) {
+                    pasangCustomDropdownBulan(instance);
+                },
+                onMonthChange: function (selectedDates, dateStr, instance) {
+                    if (instance._syncCustomMonth) instance._syncCustomMonth();
+                },
+                onClose: function () {
+                    tutupPortalBulan();
+                }
+            };
+
+            if (isLiburMingguan) {
+                labelTanggal.textContent = 'Tanggal Libur Mingguan';
+                pickerInput.placeholder = `Mulai ${minMingguanLabel}`;
+                hintTanggal.textContent = `Libur mingguan dipilih 1 hari mulai ${minMingguanLabel} ke depan (di luar 14 hari booking pelanggan).`;
+
+                fpInstance = flatpickr(pickerInput, {
+                    ...baseOptions,
+                    mode: 'single',
+                    minDate: minMingguanStr,
+                    onChange: function (selectedDates) {
+                        if (selectedDates.length === 1) {
+                            const d = selectedDates[0];
+                            const ymd = formatYMD(d);
+                            mulaiInput.value = ymd;
+                            selesaiInput.value = ymd;
+                            pickerInput.value = formatTeksCantik(d, true);
+                        } else {
+                            mulaiInput.value = '';
+                            selesaiInput.value = '';
+                            pickerInput.value = '';
+                        }
+                    }
+                });
+            } else {
+                labelTanggal.textContent = 'Rentang Tanggal (Dari – Sampai)';
+                pickerInput.placeholder = 'Pilih tanggal mulai s/d selesai';
+                hintTanggal.textContent = 'Blok rentang tanggal atau klik tanggal yang sama 2 kali untuk memilih 1 hari saja.';
+
+                fpInstance = flatpickr(pickerInput, {
+                    ...baseOptions,
+                    mode: 'range',
+                    minDate: todayStr,
+                    onChange: function (selectedDates) {
+                        if (selectedDates.length === 1) {
+                            const d = selectedDates[0];
+                            const ymd = formatYMD(d);
+                            mulaiInput.value = ymd;
+                            selesaiInput.value = ymd;
+                            pickerInput.value = formatTeksCantik(d, true);
+                        } else if (selectedDates.length === 2) {
+                            const d1 = selectedDates[0];
+                            const d2 = selectedDates[1];
+                            const startYmd = formatYMD(d1);
+                            const endYmd = formatYMD(d2);
+                            mulaiInput.value = startYmd;
+                            selesaiInput.value = endYmd;
+
+                            if (startYmd === endYmd) {
+                                pickerInput.value = `${formatTeksCantik(d1, true)} (1 hari)`;
+                            } else {
+                                pickerInput.value = `${formatTeksCantik(d1, false)} s/d ${formatTeksCantik(d2, false)}`;
+                            }
+                        } else {
+                            mulaiInput.value = '';
+                            selesaiInput.value = '';
+                            pickerInput.value = '';
+                        }
+                    }
+                });
+            }
+        }
+
+        if (jenisSelect) {
+            jenisSelect.addEventListener('change', initKalenderCuti);
+            initKalenderCuti();
+        }
+
+        if (formCuti) {
+            formCuti.addEventListener('submit', function (e) {
+                if (!mulaiInput.value || !selesaiInput.value) {
+                    e.preventDefault();
+                    alert('Silakan pilih tanggal cuti / libur terlebih dahulu.');
                 }
             });
         }

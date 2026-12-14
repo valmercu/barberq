@@ -129,25 +129,25 @@
                                 title="Nama layanan hanya boleh berisi teks dan tidak boleh mengandung angka"
                                 oninput="this.value = this.value.replace(/[0-9]/g, '')" required>
                         </div>
-                        <div class="row g-2 mb-3">
-                            <div class="col-7">
-                                <label class="form-label small fw-semibold mb-1">
-                                    Tarif Harga (Rp) <span class="text-danger">*</span>
-                                </label>
-                                <input type="number" name="harga" id="edit-layanan-harga"
-                                    class="form-control form-control-sm" min="1000" required>
-                            </div>
-                            <div class="col-5">
-                                <label class="form-label small fw-semibold mb-1">
-                                    Durasi <span class="text-danger">*</span>
-                                </label>
-                                <select name="durasi" id="edit-layanan-durasi" class="form-select form-select-sm"
-                                    required>
-                                    <option value="1">1 Jam</option>
-                                    <option value="2">2 Jam</option>
-                                    <option value="3">3 Jam</option>
-                                </select>
-                            </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold mb-1">
+                                Tarif Harga (Rp) <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" name="harga" id="edit-layanan-harga"
+                                class="form-control form-control-sm" min="1000" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold mb-1">
+                                Durasi <span class="text-danger">*</span>
+                            </label>
+                            <select name="durasi" id="edit-layanan-durasi" class="form-select form-select-sm"
+                                required>
+                                <option value="1">1 Jam</option>
+                                <option value="2">2 Jam</option>
+                                <option value="3">3 Jam</option>
+                            </select>
                         </div>
 
                         <div class="d-flex justify-content-end mb-3">
