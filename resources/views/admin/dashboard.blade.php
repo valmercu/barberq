@@ -122,12 +122,6 @@
                                 '62',
                                 preg_replace('/[^0-9]/', '', $b->pelanggan->no_hp),
                             );
-                            $badgeClass = match ($b->status) {
-                                'Menunggu Konfirmasi' => 'bq-pill--amber',
-                                'Terkonfirmasi' => 'bq-pill--blue',
-                                'Selesai' => 'bq-pill--green',
-                                default => 'bq-pill--red',
-                            };
 
                             $jamMulai = \Carbon\Carbon::parse($b->slot_jam);
                             $jamHadir = $jamMulai->copy()->subMinutes(30)->format('H:i');
@@ -147,6 +141,22 @@
                                 : ($sudahWaktunya
                                     ? 'bq-row--now'
                                     : 'bq-row--wait');
+
+                            if ($isLewatSelesai && in_array($b->status, ['Menunggu Konfirmasi', 'Terkonfirmasi'])) {
+                                $statusLabel = 'Belum Diselesaikan';
+                                $badgeClass = 'bq-pill--red';
+                            } elseif ($sudahWaktunya && $b->status === 'Terkonfirmasi') {
+                                $statusLabel = 'Sedang Berjalan';
+                                $badgeClass = 'bq-pill--green';
+                            } else {
+                                $statusLabel = $b->status;
+                                $badgeClass = match ($b->status) {
+                                    'Menunggu Konfirmasi' => 'bq-pill--amber',
+                                    'Terkonfirmasi' => 'bq-pill--blue',
+                                    'Selesai' => 'bq-pill--green',
+                                    default => 'bq-pill--red',
+                                };
+                            }
 
                             $pesanWa =
                                 "Halo *{$b->pelanggan->nama}*!\n\n" .
@@ -204,7 +214,7 @@
                                 </div>
                             </td>
                             <td>
-                                <span class="bq-pill {{ $badgeClass }}">{{ $b->status }}</span>
+                                <span class="bq-pill {{ $badgeClass }}">{{ $statusLabel }}</span>
                             </td>
                         </tr>
 
