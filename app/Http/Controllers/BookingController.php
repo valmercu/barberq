@@ -25,9 +25,11 @@ class BookingController extends Controller
     public function index()
     {
         $capsters = Capster::where('status', 'Aktif')
-            ->with(['jadwalCapsters' => function ($q) {
-                $q->where('tanggal', now()->toDateString())->where('is_deleted', false);
-            }])
+            ->with([
+                'jadwalCapsters' => function ($q) {
+                    $q->where('tanggal', now()->toDateString())->where('is_deleted', false);
+                }
+            ])
             ->get();
 
         $layanans = LayananHarga::where('durasi', '>', 0)->get();
@@ -44,11 +46,14 @@ class BookingController extends Controller
         $batasMaksimal = now()->addDays(14)->toDateString();
 
         $capsters = Capster::where('status', 'Aktif')
-            ->with(['jadwalCapsters' => function ($q) use ($hariIni, $batasMaksimal) {
-                $q->whereBetween('tanggal', [$hariIni, $batasMaksimal])
-                    ->where('is_deleted', false)
-                    ->where('is_aktif', false);
-            }])
+            ->with([
+                'jadwalCapsters' => function ($q) use ($hariIni, $batasMaksimal) {
+                    $q->where('tanggal', '>=', $hariIni)
+                        ->where('tanggal', '<=', $batasMaksimal)
+                        ->where('is_deleted', false)
+                        ->where('is_aktif', false);
+                }
+            ])
             ->get();
 
         $layanans = LayananHarga::where('durasi', '>', 0)->get();
@@ -406,11 +411,11 @@ class BookingController extends Controller
         }
 
         $alasan = trim($request->alasan_batal ?? '');
-$booking->status = 'Dibatalkan';
-$booking->keterangan_batal = $alasan !== ''
-    ? "Pelanggan: {$alasan}"
-    : 'Dibatalkan mandiri oleh pelanggan';
-$booking->save();
+        $booking->status = 'Dibatalkan';
+        $booking->keterangan_batal = $alasan !== ''
+            ? "Pelanggan: {$alasan}"
+            : 'Dibatalkan mandiri oleh pelanggan';
+        $booking->save();
 
         $msgSukses = "Booking {$booking->kode_booking} berhasil dibatalkan. Slot jam telah dibuka kembali.";
         return $request->expectsJson()

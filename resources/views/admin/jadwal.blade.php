@@ -7,6 +7,68 @@
 @section('content')
     @include('admin.partials.alerts')
 
+    <style>
+        /* Kecilkan kolom kiri ~1cm (38px) & rapikan jarak tabel agar tidak scroll horizontal */
+        @media (min-width: 992px) {
+            .bq-split.bq-split--cuti {
+                grid-template-columns: minmax(310px, 345px) minmax(0, 1fr) !important;
+                gap: 18px !important;
+            }
+        }
+
+        .bq-cutitable .table th,
+        .bq-cutitable .table td {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+
+        .bq-cutitable .table th:first-child,
+        .bq-cutitable .table td:first-child {
+            padding-left: 18px !important;
+        }
+
+        .bq-cutitable .table th:last-child,
+        .bq-cutitable .table td:last-child {
+            padding-right: 18px !important;
+        }
+
+        .bq-cutitable__cancel {
+            white-space: nowrap;
+        }
+    </style>
+
+    @php
+        // Kelompokkan jadwal cuti/libur yang tanggalnya berurutan untuk capster & keterangan yang sama
+        $groupedJadwals = [];
+        foreach ($jadwals->sortBy(['capster_id', 'tanggal']) as $j) {
+            $tglCarbon = \Carbon\Carbon::parse($j->tanggal)->startOfDay();
+            $ketClean = trim((string) ($j->keterangan ?? ''));
+            $lastIdx = count($groupedJadwals) - 1;
+
+            if (
+                $lastIdx >= 0 &&
+                $groupedJadwals[$lastIdx]['capster_id'] === $j->capster_id &&
+                $groupedJadwals[$lastIdx]['keterangan'] === $ketClean &&
+                $groupedJadwals[$lastIdx]['end_carbon']->copy()->addDay()->equalTo($tglCarbon)
+            ) {
+                $groupedJadwals[$lastIdx]['end_carbon'] = $tglCarbon;
+                $groupedJadwals[$lastIdx]['ids'][] = $j->id;
+            } else {
+                $groupedJadwals[] = [
+                    'first_id' => $j->id,
+                    'ids' => [$j->id],
+                    'capster_id' => $j->capster_id,
+                    'capster' => $j->capster,
+                    'start_carbon' => $tglCarbon,
+                    'end_carbon' => $tglCarbon,
+                    'keterangan' => $ketClean,
+                ];
+            }
+        }
+
+        usort($groupedJadwals, fn($a, $b) => $a['start_carbon']->timestamp <=> $b['start_carbon']->timestamp);
+    @endphp
+
     <div class="bq-split bq-split--cuti">
         <!-- PENGATURAN JADWAL CUTI / LIBUR CAPSTER -->
         <div class="card bq-cutiform">
@@ -67,17 +129,20 @@
                 <table class="table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th class="ps-4">Tanggal</th>
+                            <th>Tanggal</th>
                             <th>Capster</th>
                             <th>Status Hari Itu</th>
                             <th>Keterangan</th>
-                            <th class="pe-4 text-end">Aksi</th>
+                            <th class="text-end">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="tbody-jadwal">
-                        @forelse ($jadwals as $j)
+                        @forelse ($groupedJadwals as $g)
                             @php
-                                $ketJadwal = (string) ($j->keterangan ?? '');
+                                $jumlahHari = count($g['ids']);
+                                $tglAwalFmt = $g['start_carbon']->format('d-m-Y');
+                                $tglAkhirFmt = $g['end_carbon']->format('d-m-Y');
+                                $ketJadwal = $g['keterangan'];
                                 $jenisJadwal = \Illuminate\Support\Str::startsWith($ketJadwal, 'Sakit')
                                     ? 'Sakit'
                                     : (\Illuminate\Support\Str::startsWith($ketJadwal, 'Libur')
@@ -87,29 +152,33 @@
                                 $jenisPill = $jenisJadwal === 'Sakit' ? 'bq-pill--amber' : 'bq-pill--red';
                             @endphp
                             <tr>
-                                <td class="ps-4 text-nowrap">
-                                    <span class="bq-cutitable__date">{{ $j->tanggal }}</span>
+                                <td class="text-nowrap">
+                                    <span class="bq-cutitable__date d-block">{{ $tglAwalFmt }}</span>
+                                    @if ($jumlahHari > 1)
+                                        <small class="text-muted">s/d {{ $tglAkhirFmt }} ({{ $jumlahHari }} hari)</small>
+                                    @endif
                                 </td>
-                                <td>
+                                <td class="text-nowrap">
                                     <div class="d-flex align-items-center gap-2">
                                         <span
-                                            class="bq-avatar">{{ \Illuminate\Support\Str::of($j->capster->nama)->explode(' ')->map(fn($w) => mb_substr($w, 0, 1))->take(2)->implode('') }}</span>
-                                        <span class="bq-cutitable__name">{{ $j->capster->nama }}</span>
+                                            class="bq-avatar">{{ \Illuminate\Support\Str::of($j->capster->nama ?? ($g['capster']->nama ?? ''))->explode(' ')->map(fn($w) => mb_substr($w, 0, 1))->take(2)->implode('') }}</span>
+                                        <span class="bq-cutitable__name">{{ $g['capster']->nama }}</span>
                                     </div>
                                 </td>
-                                <td>
+                                <td class="text-nowrap">
                                     <span class="bq-pill {{ $jenisPill }}">{{ $statusLabel }}</span>
                                 </td>
                                 <td>
                                     <div class="bq-cutitable__note">{{ $ketJadwal !== '' ? $ketJadwal : '-' }}</div>
                                 </td>
-                                <td class="pe-4 text-end">
-                                    <form method="POST" action="{{ route('admin.jadwal.destroy', $j->id) }}"
-                                        onsubmit="return confirm('Batalkan jadwal cuti tanggal {{ $j->tanggal }} untuk {{ $j->capster->nama }}?')">
+                                <td class="text-end text-nowrap">
+                                    <form method="POST" action="{{ route('admin.jadwal.destroy', $g['first_id']) }}"
+                                        onsubmit="return confirm('Batalkan jadwal cuti tanggal {{ $tglAwalFmt }}{{ $jumlahHari > 1 ? ' s/d ' . $tglAkhirFmt : '' }} untuk {{ $g['capster']->nama }}?')">
                                         @csrf
                                         @method('DELETE')
+                                        <input type="hidden" name="ids" value="{{ implode(',', $g['ids']) }}">
                                         <button type="submit" class="bq-cutitable__cancel">
-                                            Batalkan Cuti
+                                            Batalkan Cuti{{ $jumlahHari > 1 ? " ({$jumlahHari} hari)" : '' }}
                                         </button>
                                     </form>
                                 </td>

@@ -135,6 +135,34 @@
         })();
     </script>
     @stack('scripts')
+    <script>
+    (function () {
+        // Cari elemen badge yang menampilkan teks "... WIB" di header admin
+        const clockEl = Array.from(document.querySelectorAll('span, div, p, small'))
+            .find(el => el.children.length === 0 && /\d{2}[.:]\d{2}\s*WIB\s*$/i.test(el.textContent.trim()));
+
+        if (!clockEl) return;
+
+        const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const bulanList = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        function updateWaktuWIB() {
+            // Konversi waktu saat ini ke Asia/Jakarta (WIB)
+            const nowWib = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+            const hari = hariList[nowWib.getDay()];
+            const tanggal = nowWib.getDate();
+            const bulan = bulanList[nowWib.getMonth()];
+            const tahun = nowWib.getFullYear();
+            const jam = String(nowWib.getHours()).padStart(2, '0');
+            const menit = String(nowWib.getMinutes()).padStart(2, '0');
+
+            clockEl.textContent = `${hari}, ${tanggal} ${bulan} ${tahun} · ${jam}.${menit} WIB`;
+        }
+
+        updateWaktuWIB();
+        setInterval(updateWaktuWIB, 1000);
+    })();
+</script>
 </body>
 
 </html>

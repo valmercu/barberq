@@ -655,16 +655,36 @@ class AdminController extends Controller
         return back()->with('success', "Jadwal cuti/libur {$capster->nama} pada {$rentangLabel} berhasil disimpan.");
     }
 
-    public function destroyJadwal($id)
+    public function destroyJadwal(Request $request, $id)
     {
-        $jadwal = JadwalCapster::with('capster')->findOrFail($id);
-        $namaCapster = $jadwal->capster->nama;
-        $tgl = $jadwal->tanggal;
+        $ids = $request->filled('ids')
+            ? array_filter(explode(',', $request->input('ids')))
+            : [$id];
 
-        $jadwal->is_aktif = true;
-        $jadwal->is_deleted = true;
-        $jadwal->save();
+        $jadwals = JadwalCapster::with('capster')
+            ->whereIn('id', $ids)
+            ->where('is_deleted', false)
+            ->orderBy('tanggal')
+            ->get();
 
-        return back()->with('success', "Cuti {$namaCapster} pada tanggal {$tgl} dibatalkan. Capster kembali aktif.");
+        if ($jadwals->isEmpty()) {
+            return back()->withErrors(['cuti_error' => 'Data jadwal cuti tidak ditemukan.']);
+        }
+
+        $namaCapster = $jadwals->first()->capster->nama;
+        $tglAwal = Carbon::parse($jadwals->first()->tanggal)->format('d-m-Y');
+        $tglAkhir = Carbon::parse($jadwals->last()->tanggal)->format('d-m-Y');
+        $jumlahHari = $jadwals->count();
+
+        JadwalCapster::whereIn('id', $jadwals->pluck('id'))->update([
+            'is_aktif' => true,
+            'is_deleted' => true,
+        ]);
+
+        $infoTanggal = $jumlahHari > 1
+            ? "{$tglAwal} s/d {$tglAkhir} ({$jumlahHari} hari)"
+            : $tglAwal;
+
+        return back()->with('success', "Cuti {$namaCapster} pada tanggal {$infoTanggal} dibatalkan. Capster kembali aktif.");
     }
 }
